@@ -149,6 +149,13 @@
   }
   .cart-summary { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
   .cart-total { font-size: 28px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+  .tender-trigger {
+    cursor: pointer; font-weight: 800; font-size: 16px; color: var(--text);
+    background: var(--surface); border: 1.5px solid var(--primary);
+    border-radius: var(--radius-sm); padding: 9px 12px; width: 100%; text-align: left;
+    margin-top: 4px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .tender-trigger span.hint { font-size: 11px; color: var(--muted); font-weight: 600; }
 
   /* Tables */
   .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
@@ -180,6 +187,23 @@
   .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
   .form-row { margin-bottom: 12px; }
   .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+  /* Numpad Modal */
+  .numpad-display {
+    background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; text-align: right; margin-bottom: 10px;
+  }
+  .numpad-val { font-size: 32px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+  .numpad-sub { font-size: 13px; font-weight: 600; color: var(--primary); margin-top: 2px; }
+  .numpad-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .numpad-presets button { padding: 8px 0; font-size: 12px; background: var(--primary-soft); color: #0f766e; font-weight: 700; }
+  .numpad-presets button:hover { background: var(--primary); color: #fff; }
+  .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .numpad-grid button {
+    padding: 16px 0; font-size: 20px; font-weight: 700;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .numpad-grid button:active { background: var(--primary); color: #fff; }
 
   /* Denomination Counter */
   .denom-row {
@@ -274,11 +298,15 @@
           <div class="grid-2 mt-1">
             <div>
               <label style="font-size:11px; font-weight:700; color:var(--muted);">AMOUNT TENDERED</label>
-              <input id="amountPaid" type="number" step="0.01" placeholder="0.00" oninput="updateChange()" style="margin-top:4px; font-weight:700; font-size:15px;" />
+              <button type="button" class="tender-trigger" onclick="openTenderNumpad()">
+                <span id="tenderDisplayText">₱0.00</span>
+                <span class="hint">Tap Numpad</span>
+              </button>
+              <input id="amountPaid" type="hidden" value="" />
             </div>
             <div>
               <label style="font-size:11px; font-weight:700; color:var(--muted);">CHANGE</label>
-              <div id="changeDue" style="font-size:20px; font-weight:800; padding:8px 0; color:var(--warn);">₱0.00</div>
+              <div id="changeDue" style="font-size:20px; font-weight:800; padding:10px 0; color:var(--warn);">₱0.00</div>
             </div>
           </div>
           <div class="flex mt-2">
@@ -471,6 +499,74 @@
 </main>
 
 <!-- MODALS -->
+<!-- ITEM QTY NUMPAD MODAL -->
+<div class="modal-backdrop" id="numpadModal">
+  <div class="modal" style="max-width: 360px;">
+    <div class="flex-between mb-2">
+      <div>
+        <h3 id="npItemName" style="margin:0; font-size:17px;">Item Name</h3>
+        <span id="npItemMeta" style="font-size:12px; color:var(--muted);">₱0.00 / kg</span>
+      </div>
+      <button class="btn-ghost btn-sm" onclick="closeModal('numpadModal')">✕</button>
+    </div>
+    <div class="numpad-display">
+      <div class="numpad-val" id="npDisplay">1</div>
+      <div class="numpad-sub" id="npSubtotal">Subtotal: ₱0.00</div>
+    </div>
+    <div class="numpad-presets" id="npPresets">
+      <button onclick="npSet('0.25')">¼</button>
+      <button onclick="npSet('0.5')">½</button>
+      <button onclick="npSet('1')">1</button>
+      <button onclick="npSet('2')">2</button>
+      <button onclick="npSet('5')">5</button>
+    </div>
+    <div class="numpad-grid">
+      <button onclick="npKey('7')">7</button><button onclick="npKey('8')">8</button><button onclick="npKey('9')">9</button>
+      <button onclick="npKey('4')">4</button><button onclick="npKey('5')">5</button><button onclick="npKey('6')">6</button>
+      <button onclick="npKey('1')">1</button><button onclick="npKey('2')">2</button><button onclick="npKey('3')">3</button>
+      <button onclick="npKey('.')">.</button><button onclick="npKey('0')">0</button><button onclick="npKey('DEL')" style="color:var(--danger);">⌫</button>
+    </div>
+    <div class="flex mt-2">
+      <button class="btn-ghost" onclick="npSet('0')" style="padding:14px;">C</button>
+      <button class="btn-primary" style="flex:1; padding:14px; font-size:16px;" onclick="npConfirm()">✓ Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<!-- AMOUNT TENDERED NUMPAD MODAL -->
+<div class="modal-backdrop" id="tenderModal">
+  <div class="modal" style="max-width: 360px;">
+    <div class="flex-between mb-2">
+      <div>
+        <h3 style="margin:0; font-size:17px;">Amount Tendered</h3>
+        <span id="tdTotalMeta" style="font-size:12px; color:var(--muted);">Total Due: ₱0.00</span>
+      </div>
+      <button class="btn-ghost btn-sm" onclick="closeModal('tenderModal')">✕</button>
+    </div>
+    <div class="numpad-display">
+      <div class="numpad-val" id="tdDisplay">₱0</div>
+      <div class="numpad-sub" id="tdChangeSub">Change: ₱0.00</div>
+    </div>
+    <div class="numpad-presets">
+      <button onclick="tdExact()">EXACT</button>
+      <button onclick="tdSet('100')">₱100</button>
+      <button onclick="tdSet('200')">₱200</button>
+      <button onclick="tdSet('500')">₱500</button>
+      <button onclick="tdSet('1000')">₱1K</button>
+    </div>
+    <div class="numpad-grid">
+      <button onclick="tdKey('7')">7</button><button onclick="tdKey('8')">8</button><button onclick="tdKey('9')">9</button>
+      <button onclick="tdKey('4')">4</button><button onclick="tdKey('5')">5</button><button onclick="tdKey('6')">6</button>
+      <button onclick="tdKey('1')">1</button><button onclick="tdKey('2')">2</button><button onclick="tdKey('3')">3</button>
+      <button onclick="tdKey('.')">.</button><button onclick="tdKey('0')">0</button><button onclick="tdKey('DEL')" style="color:var(--danger);">⌫</button>
+    </div>
+    <div class="flex mt-2">
+      <button class="btn-ghost" onclick="tdSet('0')" style="padding:14px;">C</button>
+      <button class="btn-primary" style="flex:1; padding:14px; font-size:16px;" onclick="tdConfirm()">✓ Apply Amount</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="itemModal">
   <div class="modal">
     <h3 id="itemModalTitle">Add / Edit Item</h3>
@@ -592,7 +688,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'jr_marbel_pos_v2';
+const STORAGE_KEY = 'jr_marbel_pos_v3';
 const DENOMS = [1000, 500, 200, 100, 50, 20, 10, 5, 1];
 
 const defaultState = {
@@ -626,7 +722,7 @@ const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('jr_marbel_pos_v2');
     if (!raw) return structuredClone(defaultState);
     return { ...structuredClone(defaultState), ...JSON.parse(raw) };
   } catch { return structuredClone(defaultState); }
@@ -710,6 +806,9 @@ function getActiveTab() {
   if (!t) { t = state.tabs[0]; state.activeTabId = t.id; }
   return t;
 }
+function getCartTotal() {
+  return getActiveTab().items.reduce((s, r) => s + r.qty * r.price, 0);
+}
 function newCustomerTab() {
   const num = state.tabs.length + 1;
   const tab = { id: uid('t'), name: 'Customer ' + num, items: [] };
@@ -749,7 +848,7 @@ function renderPosProducts() {
     const kgBtns = i.unit.toLowerCase() === 'kg'
       ? `<div class="quick-kg">${[0.25,0.5,1,2,5].map(k => `<button onclick="event.stopPropagation();addToCart('${i.id}',${k})">${k}k</button>`).join('')}</div>` : '';
     const statusBadge = badMargin ? '<span class="badge bad">Low Margin</span>' : low ? '<span class="badge low">Low Stock</span>' : '';
-    return `<div class="prod-card ${badMargin ? 'bad-margin' : low ? 'low' : ''}" onclick="addToCart('${i.id}', 1)">
+    return `<div class="prod-card ${badMargin ? 'bad-margin' : low ? 'low' : ''}" onclick="openNumpad('${i.id}')">
       <div>
         <div class="prod-cat">${i.cat}</div>
         <div class="prod-name">${i.name}</div>
@@ -760,6 +859,80 @@ function renderPosProducts() {
     </div>`;
   }).join('');
 }
+
+/* ITEM QTY NUMPAD POPUP */
+let npItem = null;
+let npBuffer = '1';
+function openNumpad(itemId) {
+  npItem = state.items.find(i => i.id === itemId);
+  if (!npItem) return;
+  npBuffer = '1';
+  document.getElementById('npItemName').textContent = npItem.name;
+  document.getElementById('npItemMeta').textContent = `${peso(npItem.price)} / ${npItem.unit} • Stock: ${npItem.stock.toFixed(2)}`;
+  document.getElementById('npPresets').style.display = npItem.unit.toLowerCase() === 'kg' ? 'grid' : 'none';
+  updateNumpadDisplay();
+  openModal('numpadModal');
+}
+function npSet(val) { npBuffer = String(val); updateNumpadDisplay(); }
+function npKey(k) {
+  if (k === 'DEL') npBuffer = npBuffer.length > 1 ? npBuffer.slice(0, -1) : '0';
+  else if (k === '.') { if (!npBuffer.includes('.')) npBuffer += '.'; }
+  else npBuffer = npBuffer === '0' ? k : npBuffer + k;
+  updateNumpadDisplay();
+}
+function updateNumpadDisplay() {
+  const qty = parseFloat(npBuffer) || 0;
+  document.getElementById('npDisplay').textContent = npBuffer + (npItem ? ' ' + npItem.unit : '');
+  document.getElementById('npSubtotal').textContent = 'Subtotal: ' + peso(qty * (npItem ? npItem.price : 0));
+}
+function npConfirm() {
+  const qty = parseFloat(npBuffer) || 0;
+  if (!npItem || qty <= 0) return;
+  addToCart(npItem.id, qty);
+  closeModal('numpadModal');
+}
+
+/* AMOUNT TENDERED NUMPAD POPUP */
+let tdBuffer = '0';
+function openTenderNumpad() {
+  const current = document.getElementById('amountPaid').value;
+  tdBuffer = current && parseFloat(current) > 0 ? String(current) : '0';
+  document.getElementById('tdTotalMeta').textContent = 'Total Due: ' + peso(getCartTotal());
+  updateTenderDisplay();
+  openModal('tenderModal');
+}
+function tdExact() {
+  tdBuffer = String(getCartTotal().toFixed(2)).replace(/\.00$/, '');
+  updateTenderDisplay();
+}
+function tdSet(val) { tdBuffer = String(val); updateTenderDisplay(); }
+function tdKey(k) {
+  if (k === 'DEL') tdBuffer = tdBuffer.length > 1 ? tdBuffer.slice(0, -1) : '0';
+  else if (k === '.') { if (!tdBuffer.includes('.')) tdBuffer += '.'; }
+  else tdBuffer = tdBuffer === '0' ? k : tdBuffer + k;
+  updateTenderDisplay();
+}
+function updateTenderDisplay() {
+  const paid = parseFloat(tdBuffer) || 0;
+  const total = getCartTotal();
+  const diff = paid - total;
+  document.getElementById('tdDisplay').textContent = '₱' + tdBuffer;
+  const sub = document.getElementById('tdChangeSub');
+  if (diff >= 0) {
+    sub.textContent = 'Change: ' + peso(diff);
+    sub.style.color = 'var(--primary)';
+  } else {
+    sub.textContent = 'Short: ' + peso(Math.abs(diff));
+    sub.style.color = 'var(--danger)';
+  }
+}
+function tdConfirm() {
+  const paid = parseFloat(tdBuffer) || 0;
+  document.getElementById('amountPaid').value = paid > 0 ? paid : '';
+  updateChange();
+  closeModal('tenderModal');
+}
+
 function addToCart(itemId, qty) {
   const item = state.items.find(i => i.id === itemId);
   if (!item) return;
@@ -776,7 +949,11 @@ function updateCartQty(idx, val) {
   else tab.items[idx].qty = n;
   saveState(); renderCart(); renderCustTabs();
 }
-function clearActiveCart() { getActiveTab().items = []; saveState(); renderCart(); renderCustTabs(); }
+function clearActiveCart() {
+  getActiveTab().items = [];
+  document.getElementById('amountPaid').value = '';
+  saveState(); renderCart(); renderCustTabs();
+}
 function renderCart() {
   const tab = getActiveTab();
   let total = 0;
@@ -794,14 +971,15 @@ function renderCart() {
   updateChange();
 }
 function updateChange() {
-  const total = getActiveTab().items.reduce((s, r) => s + r.qty * r.price, 0);
+  const total = getCartTotal();
   const paid = parseFloat(document.getElementById('amountPaid').value) || 0;
+  document.getElementById('tenderDisplayText').textContent = paid > 0 ? peso(paid) : '₱0.00';
   document.getElementById('changeDue').textContent = peso(Math.max(0, paid - total));
 }
 function checkout() {
   const tab = getActiveTab();
   if (!tab.items.length) return alert('Cart is empty.');
-  const total = tab.items.reduce((s, r) => s + r.qty * r.price, 0);
+  const total = getCartTotal();
   const cogs = tab.items.reduce((s, r) => s + r.qty * r.cost, 0);
   const method = document.getElementById('payMethod').value;
   const paid = parseFloat(document.getElementById('amountPaid').value) || total;

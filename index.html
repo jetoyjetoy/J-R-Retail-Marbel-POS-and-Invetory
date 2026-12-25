@@ -4,139 +4,203 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>J&R Retail — Marbel POS & Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --surface-2: #334155;
-    --border: #475569;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #22c55e;
-    --accent-hover: #16a34a;
-    --blue: #3b82f6;
-    --amber: #f59e0b;
-    --red: #ef4444;
-    --purple: #a855f7;
-    --radius: 10px;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #0f766e;
+    --primary-hover: #0d9488;
+    --primary-soft: #ccfbf1;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,0.06);
+    --shadow: 0 4px 12px rgba(15,23,42,0.06);
+    --radius: 14px;
+    --radius-sm: 10px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; font-size: 14px; }
-  button, input, select, textarea { font: inherit; color: var(--text); }
-  button { cursor: pointer; border: none; border-radius: 8px; padding: 8px 12px; font-weight: 600; transition: 0.15s; }
-  input, select, textarea { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; width: 100%; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); border-color: transparent; }
 
-  /* Topbar */
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; font-size: 14px; -webkit-tap-highlight-color: transparent; }
+  button, input, select, textarea { font: inherit; color: var(--text); }
+  button { cursor: pointer; border: none; border-radius: var(--radius-sm); padding: 9px 14px; font-weight: 600; transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  button:active { transform: scale(0.98); }
+  input, select, textarea { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px; width: 100%; transition: border 0.15s, box-shadow 0.15s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+  /* Header */
   header {
     background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    position: sticky; top: 0; z-index: 40;
+    padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-sm);
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand h1 { font-size: 16px; letter-spacing: 0.2px; }
-  .brand span { font-size: 12px; color: var(--muted); }
-  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
-  .pill.ok { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
-  .pill.warn { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
-  .pill.err { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #0f766e, #14b8a6);
+    color: #fff; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(15,118,110,0.28);
+  }
+  .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand span { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-  /* Nav Tabs */
+  .pill { font-size: 12px; padding: 6px 12px; border-radius: 999px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .pill.ok { background: var(--primary-soft); color: #0f766e; }
+  .pill.warn { background: var(--warn-soft); color: #b45309; }
+  .pill.err { background: var(--danger-soft); color: #b91c1c; }
+
+  /* Navigation */
   nav {
-    display: flex; gap: 6px; padding: 8px 14px; background: #131c31;
-    border-bottom: 1px solid var(--border); overflow-x: auto;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 8px 18px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
   }
-  nav button { background: transparent; color: var(--muted); white-space: nowrap; padding: 8px 14px; border-radius: 8px; }
-  nav button.active { background: var(--blue); color: #fff; }
-  nav button:hover:not(.active) { background: var(--surface); color: var(--text); }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    background: transparent; color: var(--muted); padding: 9px 15px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  nav button:hover { background: var(--bg); color: var(--text); }
+  nav button.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(15,118,110,0.25); }
 
-  main { flex: 1; padding: 14px; max-width: 1440px; width: 100%; margin: 0 auto; }
-  .view { display: none; }
+  main { flex: 1; padding: 16px 18px; max-width: 1480px; width: 100%; margin: 0 auto; }
+  .view { display: none; animation: fadeIn 0.18s ease; }
   .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
   /* Buttons */
-  .btn-primary { background: var(--accent); color: #052e16; }
-  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-amber { background: var(--amber); color: #1e1b0a; }
-  .btn-red { background: var(--red); color: #fff; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-blue { background: var(--accent); color: #fff; }
+  .btn-blue:hover { background: #1d4ed8; }
+  .btn-amber { background: var(--warn); color: #fff; }
   .btn-purple { background: var(--purple); color: #fff; }
-  .btn-ghost { background: var(--surface-2); color: var(--text); }
-  .btn-ghost:hover { background: #475569; }
-  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .btn-red { background: var(--danger); color: #fff; }
+  .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: #e2e8f0; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
-  /* Cards & Grid */
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
-  .stat-lbl { font-size: 12px; color: var(--muted); }
+  /* Cards & Layout */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); }
+  .stat-lbl { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .stat-val { font-size: 24px; font-weight: 800; margin-top: 6px; letter-spacing: -0.5px; }
   .flex { display: flex; align-items: center; gap: 8px; }
-  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .mt-1 { margin-top: 6px; } .mt-2 { margin-top: 12px; } .mb-2 { margin-bottom: 12px; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .mt-1 { margin-top: 8px; } .mt-2 { margin-top: 14px; } .mb-2 { margin-bottom: 14px; }
 
   /* POS Layout */
-  .pos-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; }
-  .cust-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
-  .cust-tab { background: var(--surface-2); color: var(--text); padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; }
-  .cust-tab.active { background: var(--blue); }
-  .cust-tab .x { opacity: 0.7; font-size: 14px; }
-  .cust-tab .x:hover { opacity: 1; color: #fecaca; }
-
-  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-height: 60vh; overflow-y: auto; padding-right: 4px; }
-  .prod-card {
-    background: #131c31; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
-    cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; transition: 0.12s;
+  .pos-layout { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+  .cust-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .cust-tab {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer;
   }
-  .prod-card:hover { border-color: var(--blue); transform: translateY(-1px); }
-  .prod-card.low { border-color: var(--amber); }
-  .prod-card.bad-margin { border-color: var(--red); }
-  .prod-name { font-weight: 700; font-size: 13px; line-height: 1.25; }
-  .prod-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
-  .prod-price { font-size: 15px; font-weight: 700; color: #4ade80; }
-  .quick-kg { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
-  .quick-kg button { padding: 4px 7px; font-size: 11px; background: var(--surface-2); }
+  .cust-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cust-tab .x { opacity: 0.7; font-size: 15px; line-height: 1; }
+  .cust-tab .x:hover { opacity: 1; }
 
-  .cart-items { max-height: 38vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-  .cart-row { background: #131c31; border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .cart-total { font-size: 24px; font-weight: 800; color: #4ade80; }
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; max-height: 62vh; overflow-y: auto; padding: 2px; }
+  .prod-card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px;
+    cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    transition: all 0.14s ease; box-shadow: var(--shadow-sm);
+  }
+  .prod-card:hover { border-color: var(--primary); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .prod-card.low { border-color: #f59e0b; background: #fffbeb; }
+  .prod-card.bad-margin { border-color: #ef4444; background: #fef2f2; }
+  .prod-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  .prod-name { font-weight: 700; font-size: 14px; line-height: 1.25; color: var(--text); }
+  .prod-price { font-size: 18px; font-weight: 800; color: var(--primary); }
+  .prod-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .badge { font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+  .badge.low { background: var(--warn-soft); color: #b45309; }
+  .badge.bad { background: var(--danger-soft); color: #b91c1c; }
+
+  .quick-kg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 2px; }
+  .quick-kg button {
+    padding: 5px 0; font-size: 11px; font-weight: 700; border-radius: 7px;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  }
+  .quick-kg button:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Cart Panel */
+  .cart-panel { position: sticky; top: 82px; }
+  .cart-items { max-height: 38vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+  .cart-row {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .cart-summary { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .cart-total { font-size: 28px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
 
   /* Tables */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; background: #131c31; position: sticky; top: 0; }
-  tr.voided { opacity: 0.45; text-decoration: line-through; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; background: var(--surface-2); }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f8fafc; }
+  tr.voided { opacity: 0.45; text-decoration: line-through; background: #fef2f2; }
 
   /* Announcement Banner */
   .announce-banner {
-    background: rgba(168,85,247,0.16); border: 1px solid rgba(168,85,247,0.5);
-    border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--purple-soft); border: 1px solid #c4b5fd; color: #4c1d95;
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
   }
 
-  /* Modal */
+  /* Modals */
   .modal-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.75);
-    z-index: 100; align-items: center; justify-content: center; padding: 14px;
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(3px);
+    z-index: 100; align-items: center; justify-content: center; padding: 16px;
   }
   .modal-backdrop.open { display: flex; }
-  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; max-width: 520px; width: 100%; padding: 16px; max-height: 90vh; overflow-y: auto; }
-  .modal h3 { margin-bottom: 10px; }
-  .form-row { margin-bottom: 10px; }
-  .form-row label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .modal {
+    background: var(--surface); border-radius: 16px; max-width: 520px; width: 100%;
+    padding: 20px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(15,23,42,0.2);
+  }
+  .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
 
-  /* Receipt print */
-  .receipt-box { background: #fff; color: #000; padding: 12px; font-family: monospace; font-size: 12px; border-radius: 6px; white-space: pre-wrap; }
+  /* Denomination Counter */
+  .denom-row {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* Receipt */
+  .receipt-box {
+    background: #fff; color: #111; padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; border: 1px dashed #cbd5e1; border-radius: 10px; white-space: pre-wrap; line-height: 1.45;
+  }
+
   @media print {
     body * { visibility: hidden; }
     #printArea, #printArea * { visibility: visible; }
-    #printArea { position: fixed; left: 0; top: 0; width: 58mm; color: #000; background: #fff; padding: 4px; }
+    #printArea { position: fixed; left: 0; top: 0; width: 58mm; border: none; padding: 4px; }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .pos-layout, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    .cart-panel { position: static; }
   }
 </style>
 </head>
@@ -144,25 +208,26 @@
 
 <header>
   <div class="brand">
+    <div class="brand-logo">J&R</div>
     <div>
       <h1>J&R Retail — Marbel POS</h1>
       <span>Public Market Stall • Inventory, WAC & Cash Audit</span>
     </div>
   </div>
   <div class="header-right">
-    <select id="activeStaff" title="Active Staff" style="width:auto; padding:6px 10px;"></select>
-    <span id="syncPill" class="pill ok" onclick="flushSyncQueue()" style="cursor:pointer;" title="Click to force sync">● Synced</span>
+    <select id="activeStaff" title="Active Staff" style="width:auto; padding:7px 12px; font-weight:600;"></select>
+    <span id="syncPill" class="pill ok" onclick="flushSyncQueue()" style="cursor:pointer;" title="Tap to force sync">● Synced</span>
     <button class="btn-ghost btn-sm" onclick="openModal('settingsModal')">⚙ Sync Settings</button>
   </div>
 </header>
 
 <nav id="mainNav">
-  <button class="active" data-view="pos">🛒 POS</button>
+  <button class="active" data-view="pos">🛒 POS Terminal</button>
   <button data-view="tx">🧾 Tx Log</button>
   <button data-view="stock">📦 Stock & Buhos</button>
   <button data-view="daybook">📒 Daybook</button>
   <button data-view="audit">💵 Cash Audit</button>
-  <button data-view="pnl">📊 P&L</button>
+  <button data-view="pnl">📊 P&L Report</button>
   <button data-view="admin">🛡 Admin & Staff</button>
 </nav>
 
@@ -175,47 +240,50 @@
       <div class="card">
         <div class="cust-tabs" id="custTabs"></div>
         <div class="flex mb-2" style="flex-wrap:wrap;">
-          <input id="posSearch" placeholder="Search item... (F2)" style="flex:1; min-width:160px;" oninput="renderPosProducts()" />
-          <select id="posCat" style="width:auto;" onchange="renderPosProducts()">
+          <input id="posSearch" placeholder="Search onions, garlic, grocery... (F2)" style="flex:1; min-width:180px;" oninput="renderPosProducts()" />
+          <select id="posCat" style="width:auto; min-width:150px;" onchange="renderPosProducts()">
             <option value="ALL">All Categories</option>
           </select>
-          <button class="btn-blue btn-sm" onclick="openItemModal()">+ Item</button>
+          <button class="btn-blue btn-sm" onclick="openItemModal()">+ New Item</button>
         </div>
         <div class="product-grid" id="posProducts"></div>
       </div>
 
-      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card cart-panel" style="display:flex; flex-direction:column; gap:12px;">
         <div class="flex-between">
-          <h3 id="activeTabTitle">Customer 1</h3>
-          <button class="btn-ghost btn-sm" onclick="clearActiveCart()">Clear</button>
+          <div>
+            <h3 id="activeTabTitle" style="font-size:17px; font-weight:800;">Customer 1</h3>
+            <span style="font-size:12px; color:var(--muted);">Auto-saved locally</span>
+          </div>
+          <button class="btn-ghost btn-sm" onclick="clearActiveCart()">Clear Cart</button>
         </div>
         <div class="flex">
           <input id="custNameInput" placeholder="Customer name (optional)" oninput="renameActiveTab(this.value)" />
-          <select id="payMethod" style="width:auto;">
-            <option value="Cash">Cash</option>
-            <option value="GCash">GCash</option>
-            <option value="Credit">Credit / Utang</option>
+          <select id="payMethod" style="width:auto; font-weight:600;">
+            <option value="Cash">💵 Cash</option>
+            <option value="GCash">📱 GCash</option>
+            <option value="Credit">📝 Credit</option>
           </select>
         </div>
         <div class="cart-items" id="cartItems"></div>
-        <div style="border-top:1px solid var(--border); padding-top:10px;">
+        <div class="cart-summary">
           <div class="flex-between">
             <span class="stat-lbl">Total Due</span>
             <span class="cart-total" id="cartTotal">₱0.00</span>
           </div>
           <div class="grid-2 mt-1">
             <div>
-              <label class="stat-lbl">Amount Tendered</label>
-              <input id="amountPaid" type="number" step="0.01" placeholder="0.00" oninput="updateChange()" />
+              <label style="font-size:11px; font-weight:700; color:var(--muted);">AMOUNT TENDERED</label>
+              <input id="amountPaid" type="number" step="0.01" placeholder="0.00" oninput="updateChange()" style="margin-top:4px; font-weight:700; font-size:15px;" />
             </div>
             <div>
-              <label class="stat-lbl">Change</label>
-              <div id="changeDue" style="font-size:18px; font-weight:700; padding:7px 0; color:#fbbf24;">₱0.00</div>
+              <label style="font-size:11px; font-weight:700; color:var(--muted);">CHANGE</label>
+              <div id="changeDue" style="font-size:20px; font-weight:800; padding:8px 0; color:var(--warn);">₱0.00</div>
             </div>
           </div>
           <div class="flex mt-2">
-            <button class="btn-primary" style="flex:1; padding:12px;" onclick="checkout()">Checkout (F9)</button>
-            <button class="btn-ghost" onclick="newCustomerTab()">+ Tab (F4)</button>
+            <button class="btn-primary" style="flex:1; padding:13px; font-size:15px;" onclick="checkout()">✓ Checkout (F9)</button>
+            <button class="btn-ghost" style="padding:13px;" onclick="newCustomerTab()">+ Tab (F4)</button>
           </div>
         </div>
       </div>
@@ -230,7 +298,7 @@
         <div class="flex" style="flex-wrap:wrap;">
           <input type="date" id="txFrom" style="width:auto;" onchange="renderTxLog()" />
           <input type="date" id="txTo" style="width:auto;" onchange="renderTxLog()" />
-          <button class="btn-ghost btn-sm" onclick="exportCSV('tx')">Export CSV</button>
+          <button class="btn-ghost btn-sm" onclick="exportCSV('tx')">⬇ Export CSV</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -256,7 +324,7 @@
     <div class="card">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Item</th><th>Cat</th><th>Unit</th><th>Stock</th><th>Low At</th><th>WAC Cost</th><th>Retail</th><th>Margin</th><th>Edit</th></tr></thead>
+          <thead><tr><th>Item</th><th>Category</th><th>Unit</th><th>Stock</th><th>Low At</th><th>WAC Cost</th><th>Retail</th><th>Margin</th><th>Action</th></tr></thead>
           <tbody id="stockBody"></tbody>
         </table>
       </div>
@@ -279,7 +347,7 @@
         <h3>Daybook (Expenses & Cash In/Out)</h3>
         <div class="flex">
           <button class="btn-primary btn-sm" onclick="openDaybookModal()">+ Add Entry</button>
-          <button class="btn-ghost btn-sm" onclick="exportCSV('daybook')">Export CSV</button>
+          <button class="btn-ghost btn-sm" onclick="exportCSV('daybook')">⬇ Export CSV</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -296,33 +364,33 @@
     <div class="grid-2">
       <div class="card">
         <h3>Peso Denomination Counter</h3>
-        <p class="stat-lbl mb-2">Count bills and coins in the drawer for today's audit.</p>
+        <p style="font-size:12px; color:var(--muted); margin:4px 0 12px;">Count bills and coins in the drawer for today's audit.</p>
         <div class="form-row">
           <label>Opening Float (₱)</label>
           <input type="number" id="openingFloat" step="1" value="2000" oninput="renderCashAudit()" />
         </div>
         <div id="denomGrid" class="grid-2"></div>
-        <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:10px;">
-          <span>Total Counted Cash</span>
-          <strong id="countedTotal" style="font-size:20px; color:#4ade80;">₱0.00</strong>
+        <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:12px;">
+          <span style="font-weight:700;">Total Counted Cash</span>
+          <strong id="countedTotal" style="font-size:22px; color:var(--primary);">₱0.00</strong>
         </div>
-        <button class="btn-primary mt-2" style="width:100%;" onclick="saveCashAudit()">Save Cash Audit Snapshot</button>
+        <button class="btn-primary mt-2" style="width:100%; padding:12px;" onclick="saveCashAudit()">Save Cash Audit Snapshot</button>
       </div>
 
       <div class="card">
         <h3>Expected vs Actual Drawer (Today)</h3>
         <div class="grid-2 mt-2">
-          <div class="card" style="background:#131c31;"><div class="stat-lbl">Opening Float</div><div class="stat-val" id="audFloat">₱0.00</div></div>
-          <div class="card" style="background:#131c31;"><div class="stat-lbl">Cash Sales</div><div class="stat-val" style="color:#4ade80;" id="audSales">₱0.00</div></div>
-          <div class="card" style="background:#131c31;"><div class="stat-lbl">Daybook Expenses</div><div class="stat-val" style="color:#f87171;" id="audExp">₱0.00</div></div>
-          <div class="card" style="background:#131c31;"><div class="stat-lbl">Cash Purchases</div><div class="stat-val" style="color:#fbbf24;" id="audPurch">₱0.00</div></div>
+          <div class="stat-card" style="background:var(--surface-2);"><div class="stat-lbl">Opening Float</div><div class="stat-val" id="audFloat">₱0.00</div></div>
+          <div class="stat-card" style="background:var(--surface-2);"><div class="stat-lbl">Cash Sales</div><div class="stat-val" style="color:var(--primary);" id="audSales">₱0.00</div></div>
+          <div class="stat-card" style="background:var(--surface-2);"><div class="stat-lbl">Daybook Expenses</div><div class="stat-val" style="color:var(--danger);" id="audExp">₱0.00</div></div>
+          <div class="stat-card" style="background:var(--surface-2);"><div class="stat-lbl">Cash Purchases</div><div class="stat-val" style="color:var(--warn);" id="audPurch">₱0.00</div></div>
         </div>
-        <div class="card mt-2" style="background:#131c31;">
+        <div class="card mt-2" style="background:var(--surface-2);">
           <div class="flex-between"><span>Expected Drawer</span><strong id="audExpected" style="font-size:18px;">₱0.00</strong></div>
           <div class="flex-between mt-1"><span>Actual Counted</span><strong id="audActual" style="font-size:18px;">₱0.00</strong></div>
-          <div class="flex-between mt-1" style="border-top:1px solid var(--border); padding-top:6px;">
-            <span>Over / Short</span>
-            <strong id="audDiff" style="font-size:20px;">₱0.00</strong>
+          <div class="flex-between mt-1" style="border-top:1px solid var(--border); padding-top:8px;">
+            <span style="font-weight:700;">Over / Short</span>
+            <strong id="audDiff" style="font-size:22px;">₱0.00</strong>
           </div>
         </div>
         <h4 class="mt-2 mb-2">Recent Saved Audits</h4>
@@ -343,18 +411,18 @@
       <div class="flex" style="flex-wrap:wrap;">
         <input type="date" id="pnlFrom" style="width:auto;" onchange="renderPnL()" />
         <input type="date" id="pnlTo" style="width:auto;" onchange="renderPnL()" />
-        <button class="btn-ghost btn-sm" onclick="exportCSV('pnl')">Export CSV</button>
+        <button class="btn-ghost btn-sm" onclick="exportCSV('pnl')">⬇ Export CSV</button>
       </div>
     </div>
     <div class="grid-4">
-      <div class="card"><div class="stat-lbl">Gross Sales</div><div class="stat-val" style="color:#4ade80;" id="pnlSales">₱0.00</div></div>
-      <div class="card"><div class="stat-lbl">COGS (WAC)</div><div class="stat-val" style="color:#fbbf24;" id="pnlCogs">₱0.00</div></div>
-      <div class="card"><div class="stat-lbl">Daybook Expenses</div><div class="stat-val" style="color:#f87171;" id="pnlExp">₱0.00</div></div>
-      <div class="card"><div class="stat-lbl">Net Profit</div><div class="stat-val" id="pnlNet">₱0.00</div></div>
+      <div class="stat-card"><div class="stat-lbl">Gross Sales</div><div class="stat-val" style="color:var(--primary);" id="pnlSales">₱0.00</div></div>
+      <div class="stat-card"><div class="stat-lbl">COGS (WAC)</div><div class="stat-val" style="color:var(--warn);" id="pnlCogs">₱0.00</div></div>
+      <div class="stat-card"><div class="stat-lbl">Daybook Expenses</div><div class="stat-val" style="color:var(--danger);" id="pnlExp">₱0.00</div></div>
+      <div class="stat-card"><div class="stat-lbl">Net Profit</div><div class="stat-val" id="pnlNet">₱0.00</div></div>
     </div>
     <div class="card mt-2">
-      <div class="flex-between"><span class="stat-lbl">Shrinkage / Spoilage Cost</span><strong id="pnlShrink" style="color:#f87171;">₱0.00</strong></div>
-      <div class="flex-between mt-1"><span class="stat-lbl">Gross Margin %</span><strong id="pnlMargin">0.0%</strong></div>
+      <div class="flex-between"><span class="stat-lbl">Shrinkage / Spoilage Cost</span><strong id="pnlShrink" style="color:var(--danger); font-size:16px;">₱0.00</strong></div>
+      <div class="flex-between mt-1"><span class="stat-lbl">Gross Margin %</span><strong id="pnlMargin" style="font-size:16px;">0.0%</strong></div>
     </div>
   </section>
 
@@ -366,25 +434,25 @@
         <div class="form-row mt-1">
           <textarea id="announceText" rows="3" placeholder="e.g., Price update: Luzon De Uno now ₱120/kg. Check drawer before closing."></textarea>
         </div>
-        <button class="btn-purple" onclick="postAnnouncement()">Post Announcement</button>
+        <button class="btn-purple" onclick="postAnnouncement()">📢 Post Announcement</button>
         <div class="mt-2" id="announceList"></div>
       </div>
 
       <div class="card">
-        <h3>Manage Staff & Sync Queue</h3>
+        <h3>Manage Staff & Offline Sync</h3>
         <div class="flex mt-1">
           <input id="newStaffName" placeholder="Add staff name..." />
           <button class="btn-blue" onclick="addStaff()">Add</button>
         </div>
         <div id="staffChips" class="flex mt-2" style="flex-wrap:wrap;"></div>
-        <div class="card mt-2" style="background:#131c31;">
+        <div class="card mt-2" style="background:var(--surface-2);">
           <div class="flex-between">
-            <span>Offline Sync Queue</span>
+            <span style="font-weight:600;">Offline Sync Queue</span>
             <strong id="queueCount">0 pending</strong>
           </div>
           <div class="flex mt-2">
             <button class="btn-primary btn-sm" onclick="flushSyncQueue()">Push Queue Now</button>
-            <button class="btn-ghost btn-sm" onclick="exportBackupJSON()">Download Backup JSON</button>
+            <button class="btn-ghost btn-sm" onclick="exportBackupJSON()">⬇ Backup JSON</button>
           </div>
         </div>
       </div>
@@ -461,7 +529,7 @@
       <div class="form-row"><label>Unit Cost (₱)</label><input id="purchCost" type="number" step="0.01" oninput="previewWAC()" /></div>
     </div>
     <div class="form-row"><label>Payment Source</label><select id="purchPay"><option value="Cash">Cash (links to Daybook)</option><option value="Bank/GCash">Bank / GCash</option></select></div>
-    <div id="wacPreview" class="stat-lbl mb-2">New WAC will be calculated automatically.</div>
+    <div id="wacPreview" style="font-size:12px; color:var(--primary); font-weight:600; margin-bottom:12px;">New WAC will be calculated automatically.</div>
     <div class="flex" style="justify-content:flex-end;">
       <button class="btn-ghost" onclick="closeModal('purchaseModal')">Cancel</button>
       <button class="btn-primary" onclick="submitPurchase()">Save Purchase</button>
@@ -515,7 +583,7 @@
       <label>Google Apps Script Web App URL</label>
       <input id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
     </div>
-    <p class="stat-lbl mb-2">All sales, buhos, shrinkage, purchases, daybook entries, and cash audits queue offline in localStorage and sync automatically when online.</p>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">All sales, buhos, shrinkage, purchases, daybook entries, and cash audits queue offline in localStorage and sync automatically when online.</p>
     <div class="flex" style="justify-content:flex-end;">
       <button class="btn-ghost" onclick="closeModal('settingsModal')">Cancel</button>
       <button class="btn-primary" onclick="saveSettings()">Save URL</button>
@@ -663,7 +731,7 @@ function renderCustTabs() {
     <div class="cust-tab ${t.id === state.activeTabId ? 'active' : ''}" onclick="state.activeTabId='${t.id}';saveState();renderPos();">
       <span>${t.name} (${t.items.length})</span>
       <span class="x" onclick="closeCustomerTab('${t.id}', event)">×</span>
-    </div>`).join('') + `<button class="btn-ghost btn-sm" onclick="newCustomerTab()">+ Tab</button>`;
+    </div>`).join('') + `<button class="btn-ghost btn-sm" style="border-radius:999px;" onclick="newCustomerTab()">+ Tab</button>`;
   const tab = getActiveTab();
   document.getElementById('activeTabTitle').textContent = tab.name;
   document.getElementById('custNameInput').value = tab.name;
@@ -680,10 +748,14 @@ function renderPosProducts() {
     const badMargin = i.price <= i.cost * 1.05;
     const kgBtns = i.unit.toLowerCase() === 'kg'
       ? `<div class="quick-kg">${[0.25,0.5,1,2,5].map(k => `<button onclick="event.stopPropagation();addToCart('${i.id}',${k})">${k}k</button>`).join('')}</div>` : '';
+    const statusBadge = badMargin ? '<span class="badge bad">Low Margin</span>' : low ? '<span class="badge low">Low Stock</span>' : '';
     return `<div class="prod-card ${badMargin ? 'bad-margin' : low ? 'low' : ''}" onclick="addToCart('${i.id}', 1)">
-      <div class="prod-name">${i.name}</div>
-      <div class="prod-price">${peso(i.price)}<span style="font-size:11px;color:var(--muted);">/${i.unit}</span></div>
-      <div class="prod-meta"><span>Stock: ${i.stock.toFixed(2)}</span><span>${badMargin ? '⚠ Low Margin' : low ? '⚠ Low' : ''}</span></div>
+      <div>
+        <div class="prod-cat">${i.cat}</div>
+        <div class="prod-name">${i.name}</div>
+      </div>
+      <div class="prod-price">${peso(i.price)}<span style="font-size:12px; font-weight:600; color:var(--muted);">/${i.unit}</span></div>
+      <div class="prod-meta"><span>Stock: ${i.stock.toFixed(2)}</span>${statusBadge}</div>
       ${kgBtns}
     </div>`;
   }).join('');
@@ -711,13 +783,13 @@ function renderCart() {
   document.getElementById('cartItems').innerHTML = tab.items.map((r, idx) => {
     const sub = r.qty * r.price; total += sub;
     return `<div class="cart-row">
-      <div class="flex-between"><strong>${r.name}</strong><button class="btn-red btn-sm" onclick="updateCartQty(${idx},0)">×</button></div>
+      <div class="flex-between"><strong style="font-size:13px;">${r.name}</strong><button class="btn-ghost btn-sm" style="padding:2px 7px; color:var(--danger);" onclick="updateCartQty(${idx},0)">×</button></div>
       <div class="flex-between">
-        <div class="flex"><input type="number" step="0.01" value="${r.qty}" style="width:78px;padding:4px 6px;" onchange="updateCartQty(${idx},this.value)" /><span class="stat-lbl">${r.unit} × ${peso(r.price)}</span></div>
-        <strong>${peso(sub)}</strong>
+        <div class="flex"><input type="number" step="0.01" value="${r.qty}" style="width:76px; padding:5px 8px; font-weight:600;" onchange="updateCartQty(${idx},this.value)" /><span style="font-size:12px; color:var(--muted);">${r.unit} × ${peso(r.price)}</span></div>
+        <strong style="color:var(--text);">${peso(sub)}</strong>
       </div>
     </div>`;
-  }).join('') || '<div class="stat-lbl" style="text-align:center;padding:24px;">Tap items on the left to add.</div>';
+  }).join('') || '<div style="text-align:center; padding:32px 12px; color:var(--muted); font-size:13px;">Tap an item on the left to add to order.</div>';
   document.getElementById('cartTotal').textContent = peso(total);
   updateChange();
 }
@@ -784,18 +856,20 @@ function renderTxLog() {
   const rows = state.tx.filter(t => (!from || t.date >= from) && (!to || t.date <= to));
   document.getElementById('txBody').innerHTML = rows.map(t => `
     <tr class="${t.voided ? 'voided' : ''}">
-      <td>${t.id}</td><td>${t.ts}</td><td>${t.customer}</td>
+      <td><strong>${t.id}</strong></td><td>${t.ts}</td><td>${t.customer}</td>
       <td>${t.items.map(i => `${i.qty}${i.unit} ${i.name}`).join(', ')}</td>
-      <td>${t.method}</td><td>${peso(t.total)}</td><td>${t.staff}</td>
-      <td>${t.voided ? 'VOID' : 'OK'}</td>
+      <td>${t.method}</td><td><strong>${peso(t.total)}</strong></td><td>${t.staff}</td>
+      <td><span class="pill ${t.voided ? 'err' : 'ok'}" style="padding:2px 8px;font-size:11px;">${t.voided ? 'VOID' : 'OK'}</span></td>
       <td>
         ${t.voided ? '' : `
-          <button class="btn-ghost btn-sm" onclick="openEditTx('${t.id}')">Edit</button>
-          <button class="btn-red btn-sm" onclick="voidTx('${t.id}')">Void</button>
-          <button class="btn-blue btn-sm" onclick='showReceipt(${JSON.stringify(t).replace(/'/g,"&#39;")})'>🖨</button>
+          <div class="flex" style="gap:4px;">
+            <button class="btn-ghost btn-sm" onclick="openEditTx('${t.id}')">Edit</button>
+            <button class="btn-red btn-sm" onclick="voidTx('${t.id}')">Void</button>
+            <button class="btn-blue btn-sm" onclick='showReceipt(${JSON.stringify(t).replace(/'/g,"&#39;")})'>🖨</button>
+          </div>
         `}
       </td>
-    </tr>`).join('') || '<tr><td colspan="9" class="stat-lbl">No transactions found.</td></tr>';
+    </tr>`).join('') || '<tr><td colspan="9" style="color:var(--muted);text-align:center;padding:20px;">No transactions found.</td></tr>';
 }
 function openEditTx(id) {
   const t = state.tx.find(x => x.id === id); if (!t) return;
@@ -827,15 +901,15 @@ function renderStock() {
     const m = i.price > 0 ? ((i.price - i.cost) / i.price * 100) : 0;
     return `<tr>
       <td><strong>${i.name}</strong></td><td>${i.cat}</td><td>${i.unit}</td>
-      <td style="color:${i.stock<=i.low?'#fbbf24':'inherit'};font-weight:700;">${i.stock.toFixed(2)}</td>
-      <td>${i.low}</td><td>${peso(i.cost)}</td><td>${peso(i.price)}</td>
-      <td style="color:${m<10?'#f87171':'#4ade80'};">${m.toFixed(1)}%</td>
+      <td style="color:${i.stock<=i.low?'var(--warn)':'inherit'};font-weight:700;">${i.stock.toFixed(2)}</td>
+      <td>${i.low}</td><td>${peso(i.cost)}</td><td><strong>${peso(i.price)}</strong></td>
+      <td style="color:${m<10?'var(--danger)':'var(--primary)'};font-weight:700;">${m.toFixed(1)}%</td>
       <td><button class="btn-ghost btn-sm" onclick="openItemModal('${i.id}')">Edit</button></td>
     </tr>`;
   }).join('');
   document.getElementById('moveBody').innerHTML = state.moves.slice(0, 40).map(m =>
-    `<tr><td>${m.ts}</td><td>${m.type}</td><td>${m.details}</td><td>${m.qty}</td><td>${peso(m.cost)}</td><td>${m.staff}</td></tr>`
-  ).join('') || '<tr><td colspan="6" class="stat-lbl">No stock movements logged yet.</td></tr>';
+    `<tr><td>${m.ts}</td><td><strong>${m.type}</strong></td><td>${m.details}</td><td>${m.qty}</td><td>${peso(m.cost)}</td><td>${m.staff}</td></tr>`
+  ).join('') || '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:18px;">No stock movements logged yet.</td></tr>';
 }
 function openItemModal(id) {
   const it = state.items.find(x => x.id === id);
@@ -945,16 +1019,16 @@ function saveDaybook() {
 function delDaybook(id) { state.daybook = state.daybook.filter(d => d.id !== id); saveState(); renderAll(); }
 function renderDaybook() {
   document.getElementById('daybookBody').innerHTML = state.daybook.map(d => `
-    <tr><td>${d.date}</td><td>${d.type}</td><td>${d.cat}</td><td>${d.desc}</td><td>${peso(d.amount)}</td><td>${d.staff}</td>
-    <td><button class="btn-red btn-sm" onclick="delDaybook('${d.id}')">×</button></td></tr>`).join('') || '<tr><td colspan="7" class="stat-lbl">No daybook entries.</td></tr>';
+    <tr><td>${d.date}</td><td>${d.type}</td><td>${d.cat}</td><td>${d.desc}</td><td><strong>${peso(d.amount)}</strong></td><td>${d.staff}</td>
+    <td><button class="btn-ghost btn-sm" style="color:var(--danger);" onclick="delDaybook('${d.id}')">×</button></td></tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:18px;">No daybook entries.</td></tr>';
 }
 
 /* CASH AUDIT */
 function renderDenomInputs() {
   document.getElementById('denomGrid').innerHTML = DENOMS.map(d => `
-    <div class="flex-between" style="background:#131c31;padding:6px 8px;border-radius:8px;">
+    <div class="denom-row">
       <strong>₱${d}</strong>
-      <input type="number" min="0" style="width:74px;padding:4px 6px;" value="${state.denomCounts[d]||0}"
+      <input type="number" min="0" style="width:82px; padding:5px 8px; text-align:right; font-weight:700;" value="${state.denomCounts[d]||0}"
         oninput="state.denomCounts[${d}]=parseInt(this.value)||0;saveState();renderCashAudit();" />
     </div>`).join('');
 }
@@ -976,10 +1050,10 @@ function renderCashAudit() {
   document.getElementById('audActual').textContent = peso(counted);
   const diffEl = document.getElementById('audDiff');
   diffEl.textContent = (diff >= 0 ? '+' : '') + peso(diff);
-  diffEl.style.color = diff === 0 ? '#4ade80' : diff > 0 ? '#fbbf24' : '#f87171';
+  diffEl.style.color = diff === 0 ? 'var(--primary)' : diff > 0 ? 'var(--warn)' : 'var(--danger)';
   document.getElementById('auditHistoryBody').innerHTML = state.audits.slice(0, 15).map(a =>
-    `<tr><td>${a.ts}</td><td>${peso(a.expected)}</td><td>${peso(a.actual)}</td><td style="color:${a.diff<0?'#f87171':'#4ade80'};">${peso(a.diff)}</td><td>${a.staff}</td></tr>`
-  ).join('') || '<tr><td colspan="5" class="stat-lbl">No saved audits yet.</td></tr>';
+    `<tr><td>${a.ts}</td><td>${peso(a.expected)}</td><td>${peso(a.actual)}</td><td style="color:${a.diff<0?'var(--danger)':'var(--primary)'};font-weight:700;">${peso(a.diff)}</td><td>${a.staff}</td></tr>`
+  ).join('') || '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:16px;">No saved audits yet.</td></tr>';
 }
 function saveCashAudit() {
   const today = todayStr();
@@ -1010,7 +1084,7 @@ function renderPnL() {
   document.getElementById('pnlExp').textContent = peso(exp);
   document.getElementById('pnlShrink').textContent = peso(shrink);
   document.getElementById('pnlNet').textContent = peso(net);
-  document.getElementById('pnlNet').style.color = net >= 0 ? '#4ade80' : '#f87171';
+  document.getElementById('pnlNet').style.color = net >= 0 ? 'var(--primary)' : 'var(--danger)';
   document.getElementById('pnlMargin').textContent = sales > 0 ? ((sales - cogs) / sales * 100).toFixed(1) + '%' : '0.0%';
 }
 
@@ -1036,9 +1110,9 @@ function renderAnnouncements() {
       <button class="btn-purple btn-sm" onclick="markAnnouncementRead('${unread.id}')">Mark as Read</button>
     </div>` : '';
   document.getElementById('announceList').innerHTML = state.announcements.map(a => `
-    <div class="card mt-1" style="background:#131c31;">
+    <div class="card mt-1" style="background:var(--surface-2);">
       <div>${a.text}</div>
-      <div class="stat-lbl mt-1">${a.ts} • Read by: ${a.readBy.length ? a.readBy.join(', ') : 'None yet'}</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:4px;">${a.ts} • Read by: ${a.readBy.length ? a.readBy.join(', ') : 'None yet'}</div>
     </div>`).join('');
 }
 function renderAdmin() {
@@ -1046,7 +1120,7 @@ function renderAdmin() {
   document.getElementById('staffChips').innerHTML = state.staff.map(s => `<span class="pill ok">${s}</span>`).join('');
   document.getElementById('staffAuditBody').innerHTML = state.auditTrail.map(a =>
     `<tr><td>${a.ts}</td><td><strong>${a.staff}</strong></td><td>${a.action}</td><td>${a.details}</td></tr>`
-  ).join('') || '<tr><td colspan="4" class="stat-lbl">No actions recorded yet.</td></tr>';
+  ).join('') || '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:18px;">No actions recorded yet.</td></tr>';
 }
 
 /* CSV / BACKUP / SETTINGS */

@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,8 +35,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
   body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; font-size: 14px; -webkit-tap-highlight-color: transparent; }
   button, input, select, textarea { font: inherit; color: var(--text); }
-  button { cursor: pointer; border: none; border-radius: var(--radius-sm); padding: 9px 14px; font-weight: 600; transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  button:active { transform: scale(0.98); }
+  button { cursor: pointer; border: none; border-radius: var(--radius-sm); padding: 9px 14px; font-weight: 600; transition: background-color 0.08s ease, transform 0.05s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  button:active { transform: scale(0.96); }
   input, select, textarea { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px; width: 100%; transition: border 0.15s, box-shadow 0.15s; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
 
@@ -111,6 +112,7 @@
     background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
     padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
     display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer;
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
   }
   .cust-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .cust-tab .x { opacity: 0.7; font-size: 15px; line-height: 1; }
@@ -120,9 +122,11 @@
   .prod-card {
     background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px;
     cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-    transition: all 0.14s ease; box-shadow: var(--shadow-sm);
+    transition: border-color 0.08s ease, background-color 0.08s ease, transform 0.05s ease; box-shadow: var(--shadow-sm);
+    touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
-  .prod-card:hover { border-color: var(--primary); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .prod-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+  .prod-card:active { transform: scale(0.97); }
   .prod-card.low { border-color: #f59e0b; background: #fffbeb; }
   .prod-card.bad-margin { border-color: #ef4444; background: #fef2f2; }
   .prod-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
@@ -132,6 +136,7 @@
   .badge { font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
   .badge.low { background: var(--warn-soft); color: #b45309; }
   .badge.bad { background: var(--danger-soft); color: #b91c1c; }
+  .badge.ayo { background: var(--accent-soft); color: #1d4ed8; }
 
   .quick-kg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 2px; }
   .quick-kg button {
@@ -147,6 +152,17 @@
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
     padding: 10px; display: flex; flex-direction: column; gap: 6px;
   }
+  .cart-row.discounted { border-color: #93c5fd; background: #eff6ff; }
+  .cart-row.below-cost { border-color: #fca5a5; background: #fef2f2; }
+  .price-edit-btn {
+    background: var(--surface); border: 1px dashed var(--primary); color: var(--primary);
+    padding: 4px 8px; font-size: 12px; font-weight: 700; border-radius: 7px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .price-edit-btn:hover { background: var(--primary-soft); border-style: solid; }
+  .price-edit-btn.modified { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); border-style: solid; }
+  .price-edit-btn.loss { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); border-style: solid; }
+  .orig-strike { font-size: 11px; color: var(--muted); text-decoration: line-through; font-weight: 500; }
   .cart-summary { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
   .cart-total { font-size: 28px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
   .tender-trigger {
@@ -176,7 +192,7 @@
 
   /* Modals */
   .modal-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(3px);
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.54);
     z-index: 100; align-items: center; justify-content: center; padding: 16px;
   }
   .modal-backdrop.open { display: flex; }
@@ -202,8 +218,11 @@
   .numpad-grid button {
     padding: 16px 0; font-size: 20px; font-weight: 700;
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    transition: none;
   }
-  .numpad-grid button:active { background: var(--primary); color: #fff; }
+  .numpad-grid button:active, .numpad-grid button.tap-flash { background: var(--primary); color: #fff; transform: scale(0.95); }
+  .numpad-presets button { transition: none; }
+  .numpad-presets button:active, .numpad-presets button.tap-flash { background: var(--primary); color: #fff; transform: scale(0.95); }
 
   /* Denomination Counter */
   .denom-row {
@@ -277,7 +296,7 @@
         <div class="flex-between">
           <div>
             <h3 id="activeTabTitle" style="font-size:17px; font-weight:800;">Customer 1</h3>
-            <span style="font-size:12px; color:var(--muted);">Auto-saved locally</span>
+            <span style="font-size:12px; color:var(--muted);">Tap price on any item to adjust (ayo)</span>
           </div>
           <button class="btn-ghost btn-sm" onclick="clearActiveCart()">Clear Cart</button>
         </div>
@@ -291,9 +310,17 @@
         </div>
         <div class="cart-items" id="cartItems"></div>
         <div class="cart-summary">
+          <div id="cartDiscountRow" class="flex-between mb-2" style="display:none; font-size:12px; color:var(--accent); font-weight:700;">
+            <span>Total Ayo / Price Adjustment</span>
+            <span id="cartDiscountVal">-₱0.00</span>
+          </div>
           <div class="flex-between">
             <span class="stat-lbl">Total Due</span>
             <span class="cart-total" id="cartTotal">₱0.00</span>
+          </div>
+          <div id="cartProfitRow" class="flex-between" style="font-size:12px; font-weight:700; color:var(--primary); margin-top:4px; padding:6px 10px; background:var(--primary-soft); border-radius:8px;">
+            <span>Est. Ginansya (Profit)</span>
+            <span id="cartProfitVal">₱0.00 (0.0%)</span>
           </div>
           <div class="grid-2 mt-1">
             <div>
@@ -329,9 +356,15 @@
           <button class="btn-ghost btn-sm" onclick="exportCSV('tx')">⬇ Export CSV</button>
         </div>
       </div>
+      <div class="grid-4 mb-2" id="txSummaryBar">
+        <div class="stat-card" style="background:var(--surface-2); padding:12px;"><div class="stat-lbl">Transactions</div><div class="stat-val" style="font-size:20px;" id="txSumCount">0</div></div>
+        <div class="stat-card" style="background:var(--surface-2); padding:12px;"><div class="stat-lbl">Total Sales</div><div class="stat-val" style="font-size:20px; color:var(--primary);" id="txSumSales">₱0.00</div></div>
+        <div class="stat-card" style="background:var(--surface-2); padding:12px;"><div class="stat-lbl">COGS (WAC)</div><div class="stat-val" style="font-size:20px; color:var(--warn);" id="txSumCogs">₱0.00</div></div>
+        <div class="stat-card" style="background:var(--primary-soft); border-color:#99f6e4; padding:12px;"><div class="stat-lbl" style="color:#0f766e;">Total Ginansya</div><div class="stat-val" style="font-size:20px; color:#0f766e;" id="txSumProfit">₱0.00</div><div id="txSumMargin" style="font-size:11px; font-weight:700; color:#0f766e; margin-top:2px;">0.0% margin</div></div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ID</th><th>Date/Time</th><th>Customer</th><th>Items</th><th>Method</th><th>Total</th><th>Staff</th><th>Status</th><th>Actions</th></tr></thead>
+          <thead><tr><th>ID</th><th>Date/Time</th><th>Customer</th><th>Items</th><th>Method</th><th>Total</th><th>Ginansya</th><th>Staff</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="txBody"></tbody>
         </table>
       </div>
@@ -510,8 +543,11 @@
       <button class="btn-ghost btn-sm" onclick="closeModal('numpadModal')">✕</button>
     </div>
     <div class="numpad-display">
-      <div class="numpad-val" id="npDisplay">1</div>
-      <div class="numpad-sub" id="npSubtotal">Subtotal: ₱0.00</div>
+      <div class="numpad-val" id="npDisplay">0</div>
+      <div class="flex-between mt-1">
+        <button type="button" class="price-edit-btn" id="npPriceBtn" onclick="openNumpadPriceOverride()" style="font-size:11px;">✎ Edit Price</button>
+        <div class="numpad-sub" id="npSubtotal" style="margin:0;">Subtotal: ₱0.00</div>
+      </div>
     </div>
     <div class="numpad-presets" id="npPresets">
       <button onclick="npSet('0.25')">¼</button>
@@ -529,6 +565,41 @@
     <div class="flex mt-2">
       <button class="btn-ghost" onclick="npSet('0')" style="padding:14px;">C</button>
       <button class="btn-primary" style="flex:1; padding:14px; font-size:16px;" onclick="npConfirm()">✓ Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<!-- SELLING PRICE OVERRIDE NUMPAD MODAL (AYO) -->
+<div class="modal-backdrop" id="priceModal">
+  <div class="modal" style="max-width: 360px;">
+    <div class="flex-between mb-2">
+      <div>
+        <h3 id="prItemName" style="margin:0; font-size:17px;">Change Selling Price</h3>
+        <span id="prItemMeta" style="font-size:12px; color:var(--muted);">Reg: ₱0.00 • WAC Cost: ₱0.00</span>
+      </div>
+      <button class="btn-ghost btn-sm" onclick="closeModal('priceModal')">✕</button>
+    </div>
+    <div class="numpad-display">
+      <div class="numpad-val" id="prDisplay">₱0</div>
+      <div class="numpad-sub" id="prSubtotal">Subtotal: ₱0.00</div>
+      <div id="prMarginNote" style="font-size:11px; font-weight:700; margin-top:2px; color:var(--muted);">Profit: ₱0.00</div>
+    </div>
+    <div class="numpad-presets">
+      <button onclick="prReset()">REG</button>
+      <button onclick="prAdjust(-5)">-₱5</button>
+      <button onclick="prAdjust(-10)">-₱10</button>
+      <button onclick="prAdjust(-20)">-₱20</button>
+      <button onclick="prAdjust(-50)">-₱50</button>
+    </div>
+    <div class="numpad-grid">
+      <button onclick="prKey('7')">7</button><button onclick="prKey('8')">8</button><button onclick="prKey('9')">9</button>
+      <button onclick="prKey('4')">4</button><button onclick="prKey('5')">5</button><button onclick="prKey('6')">6</button>
+      <button onclick="prKey('1')">1</button><button onclick="prKey('2')">2</button><button onclick="prKey('3')">3</button>
+      <button onclick="prKey('.')">.</button><button onclick="prKey('0')">0</button><button onclick="prKey('DEL')" style="color:var(--danger);">⌫</button>
+    </div>
+    <div class="flex mt-2">
+      <button class="btn-ghost" onclick="prSet('0')" style="padding:14px;">C</button>
+      <button class="btn-primary" style="flex:1; padding:14px; font-size:16px;" onclick="prConfirm()">✓ Apply Price</button>
     </div>
   </div>
 </div>
@@ -840,7 +911,12 @@ function renderPosProducts() {
   const catSel = document.getElementById('posCat');
   const cats = ['ALL', ...new Set(state.items.map(i => i.cat))];
   const curCat = catSel.value || 'ALL';
-  catSel.innerHTML = cats.map(c => `<option value="${c}" ${c === curCat ? 'selected' : ''}>${c === 'ALL' ? 'All Categories' : c}</option>`).join('');
+  const catSig = cats.join('|');
+  if (catSel.dataset.sig !== catSig) {
+    catSel.dataset.sig = catSig;
+    catSel.innerHTML = cats.map(c => `<option value="${c}" ${c === curCat ? 'selected' : ''}>${c === 'ALL' ? 'All Categories' : c}</option>`).join('');
+    catSel.value = cats.includes(curCat) ? curCat : 'ALL';
+  }
   const list = state.items.filter(i => (curCat === 'ALL' || i.cat === curCat) && i.name.toLowerCase().includes(q));
   document.getElementById('posProducts').innerHTML = list.map(i => {
     const low = i.stock <= i.low;
@@ -862,11 +938,13 @@ function renderPosProducts() {
 
 /* ITEM QTY NUMPAD POPUP */
 let npItem = null;
-let npBuffer = '1';
+let npBuffer = '0';
+let npCustomPrice = null;
 function openNumpad(itemId) {
   npItem = state.items.find(i => i.id === itemId);
   if (!npItem) return;
-  npBuffer = '1';
+  npBuffer = '0';
+  npCustomPrice = null;
   document.getElementById('npItemName').textContent = npItem.name;
   document.getElementById('npItemMeta').textContent = `${peso(npItem.price)} / ${npItem.unit} • Stock: ${npItem.stock.toFixed(2)}`;
   document.getElementById('npPresets').style.display = npItem.unit.toLowerCase() === 'kg' ? 'grid' : 'none';
@@ -882,14 +960,123 @@ function npKey(k) {
 }
 function updateNumpadDisplay() {
   const qty = parseFloat(npBuffer) || 0;
+  const activePrice = npCustomPrice !== null ? npCustomPrice : (npItem ? npItem.price : 0);
+  const pBtn = document.getElementById('npPriceBtn');
+  if (npItem && npCustomPrice !== null && npCustomPrice !== npItem.price) {
+    pBtn.textContent = `✎ ${peso(activePrice)}/${npItem.unit}`;
+    pBtn.className = 'price-edit-btn ' + (activePrice < npItem.cost ? 'loss' : 'modified');
+  } else {
+    pBtn.textContent = '✎ Edit Price';
+    pBtn.className = 'price-edit-btn';
+  }
   document.getElementById('npDisplay').textContent = npBuffer + (npItem ? ' ' + npItem.unit : '');
-  document.getElementById('npSubtotal').textContent = 'Subtotal: ' + peso(qty * (npItem ? npItem.price : 0));
+  document.getElementById('npSubtotal').textContent = 'Subtotal: ' + peso(qty * activePrice);
+}
+function openNumpadPriceOverride() {
+  if (!npItem) return;
+  const qty = parseFloat(npBuffer) || 1;
+  const curPrice = npCustomPrice !== null ? npCustomPrice : npItem.price;
+  openPriceModal({
+    mode: 'numpad',
+    name: npItem.name,
+    unit: npItem.unit,
+    qty,
+    origPrice: npItem.price,
+    curPrice,
+    cost: npItem.cost
+  });
 }
 function npConfirm() {
   const qty = parseFloat(npBuffer) || 0;
   if (!npItem || qty <= 0) return;
-  addToCart(npItem.id, qty);
+  addToCart(npItem.id, qty, npCustomPrice);
   closeModal('numpadModal');
+}
+
+/* SELLING PRICE OVERRIDE NUMPAD POPUP (FOR HAGGLING / AYO) */
+let prCtx = null;
+let prBuffer = '0';
+function openPriceModal(ctx) {
+  prCtx = ctx;
+  prBuffer = String(ctx.curPrice).replace(/\.00$/, '');
+  document.getElementById('prItemName').textContent = ctx.name;
+  document.getElementById('prItemMeta').textContent = `Reg: ${peso(ctx.origPrice)}/${ctx.unit} • WAC Cost: ${peso(ctx.cost)}`;
+  updatePriceDisplay();
+  openModal('priceModal');
+}
+function openCartPriceOverride(idx) {
+  const row = getActiveTab().items[idx];
+  if (!row) return;
+  const origPrice = row.origPrice !== undefined ? row.origPrice : row.price;
+  openPriceModal({
+    mode: 'cart',
+    idx,
+    name: row.name,
+    unit: row.unit,
+    qty: row.qty,
+    origPrice,
+    curPrice: row.price,
+    cost: row.cost
+  });
+}
+function prReset() {
+  if (!prCtx) return;
+  prBuffer = String(prCtx.origPrice).replace(/\.00$/, '');
+  updatePriceDisplay();
+}
+function prAdjust(delta) {
+  if (!prCtx) return;
+  const cur = parseFloat(prBuffer) || 0;
+  const next = Math.max(0, +(cur + delta).toFixed(2));
+  prBuffer = String(next);
+  updatePriceDisplay();
+}
+function prSet(val) { prBuffer = String(val); updatePriceDisplay(); }
+function prKey(k) {
+  if (k === 'DEL') prBuffer = prBuffer.length > 1 ? prBuffer.slice(0, -1) : '0';
+  else if (k === '.') { if (!prBuffer.includes('.')) prBuffer += '.'; }
+  else prBuffer = prBuffer === '0' ? k : prBuffer + k;
+  updatePriceDisplay();
+}
+function updatePriceDisplay() {
+  if (!prCtx) return;
+  const newPrice = parseFloat(prBuffer) || 0;
+  const sub = newPrice * prCtx.qty;
+  const profit = (newPrice - prCtx.cost) * prCtx.qty;
+  const diff = newPrice - prCtx.origPrice;
+  document.getElementById('prDisplay').textContent = '₱' + prBuffer + ' / ' + prCtx.unit;
+  document.getElementById('prSubtotal').textContent = `Subtotal (${prCtx.qty} ${prCtx.unit}): ${peso(sub)}`;
+  const note = document.getElementById('prMarginNote');
+  if (newPrice < prCtx.cost) {
+    note.textContent = `⚠ Below Cost! Loss: ${peso(profit)} (${diff < 0 ? 'Ayo ' + peso(diff) + '/' + prCtx.unit : ''})`;
+    note.style.color = 'var(--danger)';
+  } else if (diff < 0) {
+    note.textContent = `Ayo: ${peso(diff)}/${prCtx.unit} • Profit: +${peso(profit)}`;
+    note.style.color = 'var(--accent)';
+  } else if (diff > 0) {
+    note.textContent = `Markup: +${peso(diff)}/${prCtx.unit} • Profit: +${peso(profit)}`;
+    note.style.color = 'var(--primary)';
+  } else {
+    note.textContent = `Regular Price • Profit: +${peso(profit)}`;
+    note.style.color = 'var(--primary)';
+  }
+}
+function prConfirm() {
+  if (!prCtx) return;
+  const newPrice = parseFloat(prBuffer);
+  if (isNaN(newPrice) || newPrice < 0) return alert('Enter a valid price.');
+  if (prCtx.mode === 'numpad') {
+    npCustomPrice = +newPrice.toFixed(2);
+    updateNumpadDisplay();
+  } else if (prCtx.mode === 'cart') {
+    const row = getActiveTab().items[prCtx.idx];
+    if (row) {
+      if (row.origPrice === undefined) row.origPrice = row.price;
+      row.price = +newPrice.toFixed(2);
+      saveState(); renderCart(); renderCustTabs();
+    }
+  }
+  closeModal('priceModal');
 }
 
 /* AMOUNT TENDERED NUMPAD POPUP */
@@ -933,13 +1120,14 @@ function tdConfirm() {
   closeModal('tenderModal');
 }
 
-function addToCart(itemId, qty) {
+function addToCart(itemId, qty, customPrice = null) {
   const item = state.items.find(i => i.id === itemId);
   if (!item) return;
   const tab = getActiveTab();
-  const row = tab.items.find(r => r.itemId === itemId);
+  const finalPrice = customPrice !== null ? +customPrice.toFixed(2) : item.price;
+  const row = tab.items.find(r => r.itemId === itemId && r.price === finalPrice);
   if (row) row.qty = +(row.qty + qty).toFixed(2);
-  else tab.items.push({ itemId, name: item.name, price: item.price, cost: item.cost, unit: item.unit, qty });
+  else tab.items.push({ itemId, name: item.name, price: finalPrice, origPrice: item.price, cost: item.cost, unit: item.unit, qty });
   saveState(); renderCart(); renderCustTabs();
 }
 function updateCartQty(idx, val) {
@@ -957,16 +1145,67 @@ function clearActiveCart() {
 function renderCart() {
   const tab = getActiveTab();
   let total = 0;
+  let totalDiff = 0;
   document.getElementById('cartItems').innerHTML = tab.items.map((r, idx) => {
     const sub = r.qty * r.price; total += sub;
-    return `<div class="cart-row">
-      <div class="flex-between"><strong style="font-size:13px;">${r.name}</strong><button class="btn-ghost btn-sm" style="padding:2px 7px; color:var(--danger);" onclick="updateCartQty(${idx},0)">×</button></div>
+    const orig = r.origPrice !== undefined ? r.origPrice : r.price;
+    const isModified = r.price !== orig;
+    const isLoss = r.price < r.cost;
+    totalDiff += (r.price - orig) * r.qty;
+    const rowCls = isLoss ? 'below-cost' : isModified ? 'discounted' : '';
+    const btnCls = isLoss ? 'loss' : isModified ? 'modified' : '';
+    const badgeHtml = isLoss
+      ? `<span class="badge bad">Below Cost</span>`
+      : isModified && r.price < orig
+        ? `<span class="badge ayo">Ayo -${peso(orig - r.price)}</span>`
+        : isModified && r.price > orig
+          ? `<span class="badge low">+${peso(r.price - orig)}</span>`
+          : '';
+    return `<div class="cart-row ${rowCls}">
       <div class="flex-between">
-        <div class="flex"><input type="number" step="0.01" value="${r.qty}" style="width:76px; padding:5px 8px; font-weight:600;" onchange="updateCartQty(${idx},this.value)" /><span style="font-size:12px; color:var(--muted);">${r.unit} × ${peso(r.price)}</span></div>
+        <div class="flex" style="gap:6px; flex-wrap:wrap;"><strong style="font-size:13px;">${r.name}</strong>${badgeHtml}</div>
+        <button class="btn-ghost btn-sm" style="padding:2px 7px; color:var(--danger);" onclick="updateCartQty(${idx},0)">×</button>
+      </div>
+      <div class="flex-between">
+        <div class="flex" style="gap:6px; flex-wrap:wrap;">
+          <input type="number" step="0.01" value="${r.qty}" style="width:70px; padding:5px 8px; font-weight:600;" onchange="updateCartQty(${idx},this.value)" />
+          <span style="font-size:12px; color:var(--muted);">${r.unit} ×</span>
+          <button type="button" class="price-edit-btn ${btnCls}" onclick="openCartPriceOverride(${idx})" title="Tap to change selling price">
+            ${peso(r.price)} ✎
+          </button>
+          ${isModified ? `<span class="orig-strike">${peso(orig)}</span>` : ''}
+        </div>
         <strong style="color:var(--text);">${peso(sub)}</strong>
       </div>
     </div>`;
   }).join('') || '<div style="text-align:center; padding:32px 12px; color:var(--muted); font-size:13px;">Tap an item on the left to add to order.</div>';
+
+  const discRow = document.getElementById('cartDiscountRow');
+  const discVal = document.getElementById('cartDiscountVal');
+  if (Math.abs(totalDiff) > 0.001) {
+    discRow.style.display = 'flex';
+    discVal.textContent = (totalDiff < 0 ? '-' : '+') + peso(Math.abs(totalDiff));
+    discRow.style.color = totalDiff < 0 ? 'var(--accent)' : 'var(--primary)';
+  } else {
+    discRow.style.display = 'none';
+  }
+
+  const cartCogs = tab.items.reduce((s, r) => s + r.qty * (r.cost || 0), 0);
+  const cartProfit = total - cartCogs;
+  const cartMargin = total > 0 ? (cartProfit / total * 100) : 0;
+  const pRow = document.getElementById('cartProfitRow');
+  const pVal = document.getElementById('cartProfitVal');
+  if (pRow && pVal) {
+    pVal.textContent = `${cartProfit < 0 ? '-' : ''}${peso(Math.abs(cartProfit))} (${cartMargin.toFixed(1)}%)`;
+    if (cartProfit < 0) {
+      pRow.style.background = 'var(--danger-soft)';
+      pRow.style.color = 'var(--danger)';
+    } else {
+      pRow.style.background = 'var(--primary-soft)';
+      pRow.style.color = 'var(--primary)';
+    }
+  }
+
   document.getElementById('cartTotal').textContent = peso(total);
   updateChange();
 }
@@ -992,6 +1231,10 @@ function checkout() {
   tab.items.forEach(r => {
     const it = state.items.find(i => i.id === r.itemId);
     if (it) it.stock = +(it.stock - r.qty).toFixed(2);
+    const orig = r.origPrice !== undefined ? r.origPrice : r.price;
+    if (r.price !== orig) {
+      logAction('Price Override', `${tx.id} ${r.name}: ${peso(orig)} → ${peso(r.price)}/${r.unit} (qty ${r.qty})`);
+    }
   });
   state.tx.unshift(tx);
   queueSync('tx', tx);
@@ -1010,7 +1253,12 @@ function showReceipt(tx) {
     `Staff:   ${tx.staff}`,
     `Cust:    ${tx.customer} (${tx.method})`,
     '--------------------------------',
-    ...tx.items.map(i => `${i.name}\n  ${i.qty}${i.unit} x ${i.price.toFixed(2)} = ${(i.qty*i.price).toFixed(2)}`),
+    ...tx.items.map(i => {
+      const orig = i.origPrice !== undefined ? i.origPrice : i.price;
+      const ayoNote = i.price < orig ? `\n  (Reg ${orig.toFixed(2)}, Ayo -${(orig - i.price).toFixed(2)}/${i.unit})`
+        : i.price > orig ? `\n  (Reg ${orig.toFixed(2)}, +${(i.price - orig).toFixed(2)}/${i.unit})` : '';
+      return `${i.name}\n  ${i.qty}${i.unit} x ${i.price.toFixed(2)} = ${(i.qty*i.price).toFixed(2)}${ayoNote}`;
+    }),
     '--------------------------------',
     `TOTAL:   ${peso(tx.total)}`,
     `PAID:    ${peso(tx.paid)}`,
@@ -1028,26 +1276,60 @@ function copyReceipt() {
 function renderPos() { renderCustTabs(); renderPosProducts(); renderCart(); }
 
 /* TX LOG + EDIT / VOID */
+function getTxCogs(t) {
+  if (typeof t.cogs === 'number' && !isNaN(t.cogs)) return t.cogs;
+  return (t.items || []).reduce((s, i) => s + (i.qty || 0) * (i.cost || 0), 0);
+}
+function showReceiptById(id) {
+  const t = state.tx.find(x => x.id === id);
+  if (t) showReceipt(t);
+}
 function renderTxLog() {
   const from = document.getElementById('txFrom').value;
   const to = document.getElementById('txTo').value;
   const rows = state.tx.filter(t => (!from || t.date >= from) && (!to || t.date <= to));
-  document.getElementById('txBody').innerHTML = rows.map(t => `
+  const activeRows = rows.filter(t => !t.voided);
+  const sumSales = activeRows.reduce((s, t) => s + t.total, 0);
+  const sumCogs = activeRows.reduce((s, t) => s + getTxCogs(t), 0);
+  const sumProfit = sumSales - sumCogs;
+  const sumMargin = sumSales > 0 ? (sumProfit / sumSales * 100) : 0;
+
+  document.getElementById('txSumCount').textContent = activeRows.length;
+  document.getElementById('txSumSales').textContent = peso(sumSales);
+  document.getElementById('txSumCogs').textContent = peso(sumCogs);
+  const profEl = document.getElementById('txSumProfit');
+  profEl.textContent = (sumProfit < 0 ? '-' : '') + peso(Math.abs(sumProfit));
+  profEl.style.color = sumProfit < 0 ? 'var(--danger)' : '#0f766e';
+  document.getElementById('txSumMargin').textContent = `${sumMargin.toFixed(1)}% margin`;
+
+  document.getElementById('txBody').innerHTML = rows.map(t => {
+    const cogs = getTxCogs(t);
+    const profit = t.total - cogs;
+    const margin = t.total > 0 ? (profit / t.total * 100) : 0;
+    const profColor = profit < 0 ? 'var(--danger)' : 'var(--primary)';
+    return `
     <tr class="${t.voided ? 'voided' : ''}">
       <td><strong>${t.id}</strong></td><td>${t.ts}</td><td>${t.customer}</td>
-      <td>${t.items.map(i => `${i.qty}${i.unit} ${i.name}`).join(', ')}</td>
-      <td>${t.method}</td><td><strong>${peso(t.total)}</strong></td><td>${t.staff}</td>
+      <td>${t.items.map(i => {
+        const orig = i.origPrice !== undefined ? i.origPrice : i.price;
+        return `${i.qty}${i.unit} ${i.name}${i.price !== orig ? ` (@${peso(i.price)})` : ''}`;
+      }).join(', ')}</td>
+      <td>${t.method}</td>
+      <td><strong>${peso(t.total)}</strong></td>
+      <td><strong style="color:${profColor};">${profit < 0 ? '-' : ''}${peso(Math.abs(profit))}</strong><div style="font-size:11px; color:var(--muted); font-weight:600;">${margin.toFixed(1)}%</div></td>
+      <td>${t.staff}</td>
       <td><span class="pill ${t.voided ? 'err' : 'ok'}" style="padding:2px 8px;font-size:11px;">${t.voided ? 'VOID' : 'OK'}</span></td>
       <td>
         ${t.voided ? '' : `
           <div class="flex" style="gap:4px;">
             <button class="btn-ghost btn-sm" onclick="openEditTx('${t.id}')">Edit</button>
             <button class="btn-red btn-sm" onclick="voidTx('${t.id}')">Void</button>
-            <button class="btn-blue btn-sm" onclick='showReceipt(${JSON.stringify(t).replace(/'/g,"&#39;")})'>🖨</button>
+            <button class="btn-blue btn-sm" onclick="showReceiptById('${t.id}')">🖨</button>
           </div>
         `}
       </td>
-    </tr>`).join('') || '<tr><td colspan="9" style="color:var(--muted);text-align:center;padding:20px;">No transactions found.</td></tr>';
+    </tr>`;
+  }).join('') || '<tr><td colspan="10" style="color:var(--muted);text-align:center;padding:20px;">No transactions found.</td></tr>';
 }
 function openEditTx(id) {
   const t = state.tx.find(x => x.id === id); if (!t) return;
@@ -1304,7 +1586,7 @@ function renderAdmin() {
 /* CSV / BACKUP / SETTINGS */
 function exportCSV(kind) {
   let rows = [];
-  if (kind === 'tx') rows = [['ID','Date','Customer','Method','Total','Staff','Voided'], ...state.tx.map(t => [t.id, t.date, t.customer, t.method, t.total, t.staff, t.voided])];
+  if (kind === 'tx') rows = [['ID','Date','Customer','Method','Total','COGS','Ginansya','Margin %','Staff','Voided'], ...state.tx.map(t => { const c = getTxCogs(t); const p = t.total - c; const m = t.total > 0 ? (p / t.total * 100).toFixed(1) + '%' : '0.0%'; return [t.id, t.date, t.customer, t.method, t.total, c.toFixed(2), p.toFixed(2), m, t.staff, t.voided]; })];
   if (kind === 'daybook') rows = [['Date','Type','Category','Desc','Amount','Staff'], ...state.daybook.map(d => [d.date, d.type, d.cat, d.desc, d.amount, d.staff])];
   if (kind === 'pnl') rows = [['Metric','Amount'], ['Gross Sales', document.getElementById('pnlSales').textContent], ['COGS', document.getElementById('pnlCogs').textContent], ['Expenses', document.getElementById('pnlExp').textContent], ['Net Profit', document.getElementById('pnlNet').textContent]];
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
@@ -1341,8 +1623,27 @@ function renderAll() {
   renderAdmin();
   updateSyncPill();
 }
+/* INSTANT 0ms TOUCH RESPONSE FOR NUMPADS */
+function bindInstantTapButtons() {
+  const selector = '#numpadModal .numpad-grid button, #numpadModal .numpad-presets button, #priceModal .numpad-grid button, #priceModal .numpad-presets button, #tenderModal .numpad-grid button, #tenderModal .numpad-presets button';
+  document.querySelectorAll(selector).forEach(btn => {
+    const code = btn.getAttribute('onclick');
+    if (!code) return;
+    btn.removeAttribute('onclick');
+    const run = new Function(code);
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      btn.classList.add('tap-flash');
+      run();
+      setTimeout(() => btn.classList.remove('tap-flash'), 80);
+    }, { passive: false });
+  });
+}
+bindInstantTapButtons();
+
 document.getElementById('gasUrl').value = state.gasUrl || '';
 renderAll();
 </script>
 </body>
 </html>
+```

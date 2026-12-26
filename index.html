@@ -783,12 +783,19 @@
 
 <!-- CAMERA BARCODE SCANNER MODAL -->
 <div class="modal-backdrop" id="camScanModal" style="z-index:130;">
-  <div class="modal" style="max-width:420px;">
+  <div class="modal" style="max-width:500px;">
     <div class="flex-between mb-2">
       <h3 id="camModalTitle" style="margin:0; font-size:17px;">📷 Camera Barcode Scanner</h3>
       <button class="btn-ghost btn-sm" onclick="closeCameraScanner()">✕</button>
     </div>
-    <div id="camReader" style="width:100%; border-radius:12px; overflow:hidden; background:#0f172a; min-height:240px;"></div>
+    <div id="camReader" style="width:100%; border-radius:12px; overflow:hidden; background:#0f172a; min-height:280px;"></div>
+    <div id="camControls" class="flex mt-2" style="justify-content:center; gap:6px; flex-wrap:wrap; display:none;">
+      <button type="button" class="btn-ghost btn-sm cam-zoom-btn" data-z="1" onclick="setCamZoom(1)">1×</button>
+      <button type="button" class="btn-ghost btn-sm cam-zoom-btn" data-z="1.5" onclick="setCamZoom(1.5)">1.5×</button>
+      <button type="button" class="btn-ghost btn-sm cam-zoom-btn" data-z="2" onclick="setCamZoom(2)">2×</button>
+      <button type="button" class="btn-ghost btn-sm cam-zoom-btn" data-z="3" onclick="setCamZoom(3)">3×</button>
+      <button type="button" id="camTorchBtn" class="btn-ghost btn-sm" style="display:none;" onclick="toggleCamTorch()">🔦 Flash</button>
+    </div>
     <div id="camStatus" style="font-size:12px; color:var(--muted); margin-top:10px; text-align:center; font-weight:600;">Point rear camera at the barcode</div>
     <div class="flex mt-2" style="justify-content:flex-end;">
       <button class="btn-red" style="width:100%; padding:12px;" onclick="closeCameraScanner()">Close Camera</button>
@@ -1714,11 +1721,46 @@ let camScanner = null;
 let camMode = 'pos';
 let camLastCode = '';
 let camLastTs = 0;
+let camTorchOn = false;
+let camZoomCaps = null;
+
+function highlightZoomBtn(z) {
+  document.querySelectorAll('.cam-zoom-btn').forEach(btn => {
+    const active = Math.abs(parseFloat(btn.dataset.z) - z) < 0.05;
+    btn.style.background = active ? 'var(--primary)' : 'var(--surface-2)';
+    btn.style.color = active ? '#fff' : 'var(--text)';
+    btn.style.borderColor = active ? 'var(--primary)' : 'var(--border)';
+  });
+}
+
+function setCamZoom(level) {
+  if (!camScanner || !camZoomCaps) return;
+  const clamped = Math.max(camZoomCaps.min || 1, Math.min(camZoomCaps.max || level, level));
+  camScanner.applyVideoConstraints({ advanced: [{ zoom: clamped }] })
+    .then(() => highlightZoomBtn(clamped))
+    .catch(() => {});
+}
+
+function toggleCamTorch() {
+  if (!camScanner) return;
+  camTorchOn = !camTorchOn;
+  camScanner.applyVideoConstraints({ advanced: [{ torch: camTorchOn }] })
+    .then(() => {
+      const btn = document.getElementById('camTorchBtn');
+      btn.style.background = camTorchOn ? 'var(--warn)' : 'var(--surface-2)';
+      btn.style.color = camTorchOn ? '#fff' : 'var(--text)';
+    })
+    .catch(() => { camTorchOn = false; });
+}
 
 function openCameraScanner(mode = 'pos') {
   camMode = mode;
   camLastCode = '';
   camLastTs = 0;
+  camTorchOn = false;
+  camZoomCaps = null;
+  document.getElementById('camControls').style.display = 'none';
+  document.getElementById('camTorchBtn').style.display = 'none';
   document.getElementById('camModalTitle').textContent = mode === 'item'
     ? '📷 Scan Item Barcode'
     : '📷 Scan to Add to Cart';
@@ -1740,10 +1782,26 @@ function openCameraScanner(mode = 'pos') {
   }
 
   try {
-    camScanner = new Html5Qrcode('camReader');
+    camScanner = new Html5Qrcode('camReader', {
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+      verbose: false
+    });
+    const scanConfig = {
+      fps: 15,
+      qrbox: (vw, vh) => ({
+        width: Math.min(360, Math.floor(vw * 0.88)),
+        height: Math.min(180, Math.floor(vh * 0.45))
+      }),
+      videoConstraints: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        focusMode: { ideal: 'continuous' }
+      }
+    };
     camScanner.start(
       { facingMode: 'environment' },
-      { fps: 12, qrbox: { width: 250, height: 150 }, aspectRatio: 1.333 },
+      scanConfig,
       (decodedText) => {
         const code = String(decodedText || '').trim();
         if (!code) return;
@@ -1755,7 +1813,6 @@ function openCameraScanner(mode = 'pos') {
           closeCameraScanner();
           return;
         }
-        // POS mode: brief cooldown so the same barcode isn't double-counted instantly
         if (code === camLastCode && now - camLastTs < 1400) return;
         camLastCode = code;
         camLastTs = now;
@@ -1767,8 +1824,31 @@ function openCameraScanner(mode = 'pos') {
     ).then(() => {
       statusEl.style.color = 'var(--muted)';
       statusEl.textContent = camMode === 'item'
-        ? 'Point rear camera at barcode to save'
+        ? 'Point rear camera at barcode to save (adjust zoom below if needed)'
         : 'Point rear camera at barcode (stays open for multiple items)';
+      // Enable hardware zoom & torch controls if supported by device camera
+      try {
+        const caps = camScanner.getRunningTrackCameraCapabilities();
+        const ctrl = document.getElementById('camControls');
+        let showCtrl = false;
+        if (caps && typeof caps.zoomFeature === 'function') {
+          const zf = caps.zoomFeature();
+          if (zf && zf.isSupported && zf.isSupported()) {
+            camZoomCaps = { min: zf.min(), max: zf.max() };
+            showCtrl = true;
+            const defaultZoom = Math.min(camZoomCaps.max, 2);
+            zf.apply(defaultZoom).then(() => highlightZoomBtn(defaultZoom)).catch(() => highlightZoomBtn(1));
+          }
+        }
+        if (caps && typeof caps.torchFeature === 'function') {
+          const tf = caps.torchFeature();
+          if (tf && tf.isSupported && tf.isSupported()) {
+            document.getElementById('camTorchBtn').style.display = 'inline-flex';
+            showCtrl = true;
+          }
+        }
+        if (showCtrl) ctrl.style.display = 'flex';
+      } catch (e) {}
     }).catch(() => {
       statusEl.style.color = 'var(--danger)';
       statusEl.textContent = 'Camera access denied or unavailable. Allow camera permission in browser settings.';
@@ -1781,6 +1861,8 @@ function openCameraScanner(mode = 'pos') {
 
 function closeCameraScanner() {
   closeModal('camScanModal');
+  camTorchOn = false;
+  camZoomCaps = null;
   if (camScanner) {
     const inst = camScanner;
     camScanner = null;

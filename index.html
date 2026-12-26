@@ -223,6 +223,26 @@
   .numpad-grid button:active, .numpad-grid button.tap-flash { background: var(--primary); color: #fff; transform: scale(0.95); }
   .numpad-presets button { transition: none; }
   .numpad-presets button:active, .numpad-presets button.tap-flash { background: var(--primary); color: #fff; transform: scale(0.95); }
+  .numpad-clear-btn {
+    min-width: 108px; padding: 16px 22px; font-size: 22px; font-weight: 800;
+    background: var(--danger-soft); color: var(--danger); border: 1.5px solid #fca5a5;
+    border-radius: 12px; transition: none;
+  }
+  .numpad-clear-btn:active, .numpad-clear-btn.tap-flash { background: var(--danger); color: #fff; border-color: var(--danger); transform: scale(0.95); }
+
+  /* Barcode Scan Toast */
+  .scan-toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; box-shadow: 0 10px 25px rgba(15,23,42,0.28);
+    display: inline-flex; align-items: center; gap: 10px; z-index: 200;
+    opacity: 0; pointer-events: none; transition: opacity 0.16s ease, transform 0.16s ease;
+    max-width: 92vw;
+  }
+  .scan-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .scan-toast.ok { background: #0f766e; }
+  .scan-toast.err { background: #b91c1c; }
+  .scan-toast button { background: rgba(255,255,255,0.2); color: #fff; padding: 4px 10px; font-size: 12px; border-radius: 999px; }
 
   /* Denomination Counter */
   .denom-row {
@@ -246,6 +266,7 @@
     .cart-panel { position: static; }
   }
 </style>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 </head>
 <body>
 
@@ -283,10 +304,11 @@
       <div class="card">
         <div class="cust-tabs" id="custTabs"></div>
         <div class="flex mb-2" style="flex-wrap:wrap;">
-          <input id="posSearch" placeholder="Search onions, garlic, grocery... (F2)" style="flex:1; min-width:180px;" oninput="renderPosProducts()" />
+          <input id="posSearch" placeholder="Search or scan barcode... (F2)" style="flex:1; min-width:180px;" oninput="renderPosProducts()" />
           <select id="posCat" style="width:auto; min-width:150px;" onchange="renderPosProducts()">
             <option value="ALL">All Categories</option>
           </select>
+          <button class="btn-primary btn-sm" onclick="openCameraScanner('pos')">📷 Scan</button>
           <button class="btn-blue btn-sm" onclick="openItemModal()">+ New Item</button>
         </div>
         <div class="product-grid" id="posProducts"></div>
@@ -563,8 +585,8 @@
       <button onclick="npKey('.')">.</button><button onclick="npKey('0')">0</button><button onclick="npKey('DEL')" style="color:var(--danger);">⌫</button>
     </div>
     <div class="flex mt-2">
-      <button class="btn-ghost" onclick="npSet('0')" style="padding:14px;">C</button>
-      <button class="btn-primary" style="flex:1; padding:14px; font-size:16px;" onclick="npConfirm()">✓ Add to Cart</button>
+      <button class="numpad-clear-btn" onclick="npSet('0')">C</button>
+      <button class="btn-primary" style="flex:1; padding:16px; font-size:16px;" onclick="npConfirm()">✓ Add to Cart</button>
     </div>
   </div>
 </div>
@@ -598,8 +620,8 @@
       <button onclick="prKey('.')">.</button><button onclick="prKey('0')">0</button><button onclick="prKey('DEL')" style="color:var(--danger);">⌫</button>
     </div>
     <div class="flex mt-2">
-      <button class="btn-ghost" onclick="prSet('0')" style="padding:14px;">C</button>
-      <button class="btn-primary" style="flex:1; padding:14px; font-size:16px;" onclick="prConfirm()">✓ Apply Price</button>
+      <button class="numpad-clear-btn" onclick="prSet('0')">C</button>
+      <button class="btn-primary" style="flex:1; padding:16px; font-size:16px;" onclick="prConfirm()">✓ Apply Price</button>
     </div>
   </div>
 </div>
@@ -632,8 +654,8 @@
       <button onclick="tdKey('.')">.</button><button onclick="tdKey('0')">0</button><button onclick="tdKey('DEL')" style="color:var(--danger);">⌫</button>
     </div>
     <div class="flex mt-2">
-      <button class="btn-ghost" onclick="tdSet('0')" style="padding:14px;">C</button>
-      <button class="btn-primary" style="flex:1; padding:14px; font-size:16px;" onclick="tdConfirm()">✓ Apply Amount</button>
+      <button class="numpad-clear-btn" onclick="tdSet('0')">C</button>
+      <button class="btn-primary" style="flex:1; padding:16px; font-size:16px;" onclick="tdConfirm()">✓ Apply Amount</button>
     </div>
   </div>
 </div>
@@ -643,6 +665,7 @@
     <h3 id="itemModalTitle">Add / Edit Item</h3>
     <input type="hidden" id="itemId" />
     <div class="form-row"><label>Item Name</label><input id="itemName" /></div>
+    <div class="form-row"><label>Barcode (Optional — scan or type)</label><div class="flex"><input id="itemBarcode" placeholder="e.g. 4800016644019" autocomplete="off" /><button type="button" class="btn-primary btn-sm" style="white-space:nowrap; padding:9px 12px;" onclick="openCameraScanner('item')">📷 Scan</button></div></div>
     <div class="grid-2">
       <div class="form-row"><label>Category</label><input id="itemCat" placeholder="Onions / Garlic / Grocery" /></div>
       <div class="form-row"><label>Unit</label><input id="itemUnit" placeholder="kg / sack / pack" /></div>
@@ -757,6 +780,23 @@
     </div>
   </div>
 </div>
+
+<!-- CAMERA BARCODE SCANNER MODAL -->
+<div class="modal-backdrop" id="camScanModal" style="z-index:130;">
+  <div class="modal" style="max-width:420px;">
+    <div class="flex-between mb-2">
+      <h3 id="camModalTitle" style="margin:0; font-size:17px;">📷 Camera Barcode Scanner</h3>
+      <button class="btn-ghost btn-sm" onclick="closeCameraScanner()">✕</button>
+    </div>
+    <div id="camReader" style="width:100%; border-radius:12px; overflow:hidden; background:#0f172a; min-height:240px;"></div>
+    <div id="camStatus" style="font-size:12px; color:var(--muted); margin-top:10px; text-align:center; font-weight:600;">Point rear camera at the barcode</div>
+    <div class="flex mt-2" style="justify-content:flex-end;">
+      <button class="btn-red" style="width:100%; padding:12px;" onclick="closeCameraScanner()">Close Camera</button>
+    </div>
+  </div>
+</div>
+
+<div id="scanToast" class="scan-toast"></div>
 
 <script>
 const STORAGE_KEY = 'jr_marbel_pos_v3';
@@ -917,7 +957,7 @@ function renderPosProducts() {
     catSel.innerHTML = cats.map(c => `<option value="${c}" ${c === curCat ? 'selected' : ''}>${c === 'ALL' ? 'All Categories' : c}</option>`).join('');
     catSel.value = cats.includes(curCat) ? curCat : 'ALL';
   }
-  const list = state.items.filter(i => (curCat === 'ALL' || i.cat === curCat) && i.name.toLowerCase().includes(q));
+  const list = state.items.filter(i => (curCat === 'ALL' || i.cat === curCat) && (i.name.toLowerCase().includes(q) || (i.barcode && i.barcode.toLowerCase().includes(q))));
   document.getElementById('posProducts').innerHTML = list.map(i => {
     const low = i.stock <= i.low;
     const badMargin = i.price <= i.cost * 1.05;
@@ -1360,7 +1400,7 @@ function renderStock() {
   document.getElementById('stockBody').innerHTML = state.items.map(i => {
     const m = i.price > 0 ? ((i.price - i.cost) / i.price * 100) : 0;
     return `<tr>
-      <td><strong>${i.name}</strong></td><td>${i.cat}</td><td>${i.unit}</td>
+      <td><strong>${i.name}</strong>${i.barcode ? `<div style="font-size:11px; color:var(--muted); font-family:ui-monospace,monospace;">${i.barcode}</div>` : ''}</td><td>${i.cat}</td><td>${i.unit}</td>
       <td style="color:${i.stock<=i.low?'var(--warn)':'inherit'};font-weight:700;">${i.stock.toFixed(2)}</td>
       <td>${i.low}</td><td>${peso(i.cost)}</td><td><strong>${peso(i.price)}</strong></td>
       <td style="color:${m<10?'var(--danger)':'var(--primary)'};font-weight:700;">${m.toFixed(1)}%</td>
@@ -1376,6 +1416,7 @@ function openItemModal(id) {
   document.getElementById('itemModalTitle').textContent = it ? 'Edit Item' : 'Add New Item';
   document.getElementById('itemId').value = it ? it.id : '';
   document.getElementById('itemName').value = it ? it.name : '';
+  document.getElementById('itemBarcode').value = (it && it.barcode) ? it.barcode : '';
   document.getElementById('itemCat').value = it ? it.cat : 'Onions';
   document.getElementById('itemUnit').value = it ? it.unit : 'kg';
   document.getElementById('itemStock').value = it ? it.stock : 0;
@@ -1389,6 +1430,7 @@ function saveItem() {
   const obj = {
     id: id || uid('i'),
     name: document.getElementById('itemName').value.trim(),
+    barcode: document.getElementById('itemBarcode').value.trim(),
     cat: document.getElementById('itemCat').value.trim() || 'General',
     unit: document.getElementById('itemUnit').value.trim() || 'pcs',
     stock: parseFloat(document.getElementById('itemStock').value) || 0,
@@ -1604,11 +1646,193 @@ function saveSettings() {
   saveState(); closeModal('settingsModal'); flushSyncQueue();
 }
 
-/* KEYBOARD SHORTCUTS */
+/* BLUETOOTH BARCODE SCANNER (HID MODE) */
+let scanBuffer = '';
+let lastScanTime = 0;
+let scanToastTimer = null;
+let audioCtx = null;
+
+function playScanBeep(kind) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (kind === 'ok') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1046, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    } else {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(280, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.18);
+    }
+  } catch (e) {}
+}
+
+function showScanToast(msg, kind = 'ok', unknownCode = null) {
+  const el = document.getElementById('scanToast');
+  if (!el) return;
+  el.className = 'scan-toast show ' + kind;
+  el.innerHTML = unknownCode
+    ? `<span>${msg}</span><button type="button" onclick="openItemWithBarcode('${unknownCode.replace(/'/g, "\'")}')">+ Add Item</button>`
+    : `<span>${msg}</span>`;
+  clearTimeout(scanToastTimer);
+  scanToastTimer = setTimeout(() => { el.classList.remove('show'); }, unknownCode ? 3800 : 1800);
+}
+
+function openItemWithBarcode(code) {
+  document.getElementById('scanToast').classList.remove('show');
+  openItemModal();
+  document.getElementById('itemBarcode').value = code;
+  document.getElementById('itemName').focus();
+}
+
+function handleBarcodeScan(rawCode) {
+  const code = String(rawCode || '').trim();
+  if (!code) return false;
+  const item = state.items.find(i => i.barcode && i.barcode.trim().toLowerCase() === code.toLowerCase());
+  if (item) {
+    addToCart(item.id, 1);
+    playScanBeep('ok');
+    showScanToast(`✓ Added 1 ${item.unit} ${item.name}`, 'ok');
+    return true;
+  } else {
+    playScanBeep('err');
+    showScanToast(`Barcode not found: ${code}`, 'err', code);
+    return false;
+  }
+}
+
+/* PHONE / TABLET CAMERA BARCODE SCANNER */
+let camScanner = null;
+let camMode = 'pos';
+let camLastCode = '';
+let camLastTs = 0;
+
+function openCameraScanner(mode = 'pos') {
+  camMode = mode;
+  camLastCode = '';
+  camLastTs = 0;
+  document.getElementById('camModalTitle').textContent = mode === 'item'
+    ? '📷 Scan Item Barcode'
+    : '📷 Scan to Add to Cart';
+  const statusEl = document.getElementById('camStatus');
+  statusEl.style.color = 'var(--muted)';
+  statusEl.textContent = 'Starting rear camera...';
+  openModal('camScanModal');
+
+  if (typeof Html5Qrcode === 'undefined') {
+    statusEl.style.color = 'var(--danger)';
+    statusEl.textContent = 'Scanner library not loaded (needs internet on first load). Use Bluetooth scanner or type manually.';
+    return;
+  }
+
+  if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    statusEl.style.color = 'var(--danger)';
+    statusEl.textContent = 'Camera requires HTTPS (open via GitHub Pages or Netlify).';
+    return;
+  }
+
+  try {
+    camScanner = new Html5Qrcode('camReader');
+    camScanner.start(
+      { facingMode: 'environment' },
+      { fps: 12, qrbox: { width: 250, height: 150 }, aspectRatio: 1.333 },
+      (decodedText) => {
+        const code = String(decodedText || '').trim();
+        if (!code) return;
+        const now = Date.now();
+        if (camMode === 'item') {
+          document.getElementById('itemBarcode').value = code;
+          playScanBeep('ok');
+          showScanToast(`✓ Barcode set: ${code}`, 'ok');
+          closeCameraScanner();
+          return;
+        }
+        // POS mode: brief cooldown so the same barcode isn't double-counted instantly
+        if (code === camLastCode && now - camLastTs < 1400) return;
+        camLastCode = code;
+        camLastTs = now;
+        const found = handleBarcodeScan(code);
+        statusEl.style.color = found ? 'var(--primary)' : 'var(--danger)';
+        statusEl.textContent = found ? `Scanned: ${code} — ready for next item` : `Not found: ${code}`;
+      },
+      () => {}
+    ).then(() => {
+      statusEl.style.color = 'var(--muted)';
+      statusEl.textContent = camMode === 'item'
+        ? 'Point rear camera at barcode to save'
+        : 'Point rear camera at barcode (stays open for multiple items)';
+    }).catch(() => {
+      statusEl.style.color = 'var(--danger)';
+      statusEl.textContent = 'Camera access denied or unavailable. Allow camera permission in browser settings.';
+    });
+  } catch (e) {
+    statusEl.style.color = 'var(--danger)';
+    statusEl.textContent = 'Could not start camera scanner.';
+  }
+}
+
+function closeCameraScanner() {
+  closeModal('camScanModal');
+  if (camScanner) {
+    const inst = camScanner;
+    camScanner = null;
+    inst.stop().then(() => { try { inst.clear(); } catch (e) {} }).catch(() => { try { inst.clear(); } catch (e) {} });
+  }
+}
+
+/* Prevent scanner Enter inside Item Barcode field from accidentally triggering anything */
+document.getElementById('itemBarcode').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+});
+
+/* Allow scanning directly into POS Search box + Enter */
+document.getElementById('posSearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const val = e.target.value.trim();
+    if (!val) return;
+    e.preventDefault();
+    handleBarcodeScan(val);
+    e.target.value = '';
+    renderPosProducts();
+  }
+});
+
+/* KEYBOARD SHORTCUTS & GLOBAL SCANNER LISTENER */
 document.addEventListener('keydown', e => {
-  if (e.key === 'F2') { e.preventDefault(); document.getElementById('posSearch').focus(); }
-  if (e.key === 'F4') { e.preventDefault(); newCustomerTab(); }
-  if (e.key === 'F9') { e.preventDefault(); checkout(); }
+  if (e.key === 'F2') { e.preventDefault(); document.getElementById('posSearch').focus(); return; }
+  if (e.key === 'F4') { e.preventDefault(); newCustomerTab(); return; }
+  if (e.key === 'F9') { e.preventDefault(); checkout(); return; }
+
+  // Ignore global barcode capture when typing in inputs or when a modal is open
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  const anyModalOpen = document.querySelector('.modal-backdrop.open');
+  const posActive = document.getElementById('view-pos').classList.contains('active');
+  if (!posActive || anyModalOpen || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  const now = Date.now();
+  if (now - lastScanTime > 120) scanBuffer = '';
+  lastScanTime = now;
+
+  if (e.key === 'Enter') {
+    if (scanBuffer.length >= 3) {
+      e.preventDefault();
+      handleBarcodeScan(scanBuffer);
+    }
+    scanBuffer = '';
+  } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    scanBuffer += e.key;
+  }
 });
 
 function renderAll() {
@@ -1625,7 +1849,7 @@ function renderAll() {
 }
 /* INSTANT 0ms TOUCH RESPONSE FOR NUMPADS */
 function bindInstantTapButtons() {
-  const selector = '#numpadModal .numpad-grid button, #numpadModal .numpad-presets button, #priceModal .numpad-grid button, #priceModal .numpad-presets button, #tenderModal .numpad-grid button, #tenderModal .numpad-presets button';
+  const selector = '#numpadModal .numpad-grid button, #numpadModal .numpad-presets button, #priceModal .numpad-grid button, #priceModal .numpad-presets button, #tenderModal .numpad-grid button, #tenderModal .numpad-presets button, .numpad-clear-btn';
   document.querySelectorAll(selector).forEach(btn => {
     const code = btn.getAttribute('onclick');
     if (!code) return;

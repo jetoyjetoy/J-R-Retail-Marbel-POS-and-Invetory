@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1062,6 +1062,7 @@ if (e.parameter.action === 'getCustomerDisplay') {
 const STORAGE_KEY = 'jr_marbel_pos_v3';
 const DISPLAY_STORAGE_KEY = 'jr_marbel_pos_customer_state_v1';
 const DISPLAY_CHANNEL_NAME = 'jr_marbel_pos_customer_v1';
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbytASgQ2js5WDGGepODRK4hnw0WG23QfNnVHiyVgc8OWPcmaiJYdWLeznoOX5r_Pl8Ayg/exec';
 const DENOMS = [1000, 500, 200, 100, 50, 20, 10, 5, 1];
 const IS_CUSTOMER_SCREEN = new URLSearchParams(window.location.search).get('screen') === 'customer';
 
@@ -1084,7 +1085,7 @@ const defaultState = {
   activeStaff: 'Admin',
   auditTrail: [],
   syncQueue: [],
-  gasUrl: '',
+  gasUrl: DEFAULT_GAS_URL,
   denomCounts: {},
   mirrorSafe: false
 };
@@ -1100,7 +1101,9 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('jr_marbel_pos_v2');
     if (!raw) return structuredClone(defaultState);
-    return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+    const parsed = { ...structuredClone(defaultState), ...JSON.parse(raw) };
+    if (!parsed.gasUrl) parsed.gasUrl = DEFAULT_GAS_URL;
+    return parsed;
   } catch { return structuredClone(defaultState); }
 }
 function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -1167,12 +1170,12 @@ function getCustomerDisplayUrl() {
   try {
     const url = new URL(window.location.href);
     url.searchParams.set('screen', 'customer');
-    if (state.gasUrl) url.searchParams.set('gas', state.gasUrl);
+    if (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) url.searchParams.set('gas', state.gasUrl);
     else url.searchParams.delete('gas');
     return url.toString();
   } catch {
     const base = window.location.pathname + '?screen=customer';
-    return state.gasUrl ? `${base}&gas=${encodeURIComponent(state.gasUrl)}` : base;
+    return (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) ? `${base}&gas=${encodeURIComponent(state.gasUrl)}` : base;
   }
 }
 
@@ -1371,6 +1374,7 @@ function initPosDisplayBridge() {
     }
   });
   setInterval(updateSecondScreenIndicator, 2500);
+  setTimeout(() => broadcastCustomerState(true), 500);
 }
 
 /* CUSTOMER DISPLAY RENDERER (?screen=customer) */
@@ -1564,7 +1568,7 @@ function initCustomerDisplayMode() {
   });
 
   // Cloud Live Sync polling for Smart TV / separate device browsers
-  const cloudUrl = CD_GAS_PARAM || state.gasUrl || '';
+  const cloudUrl = CD_GAS_PARAM || state.gasUrl || DEFAULT_GAS_URL;
   if (cloudUrl) {
     let lastCloudTs = 0;
     const pollCloud = async () => {
@@ -2352,7 +2356,7 @@ function exportBackupJSON() {
   a.download = `jr_marbel_backup_${todayStr()}.json`; a.click();
 }
 function saveSettings() {
-  state.gasUrl = document.getElementById('gasUrl').value.trim();
+  state.gasUrl = document.getElementById('gasUrl').value.trim() || DEFAULT_GAS_URL;
   saveState(); closeModal('settingsModal'); flushSyncQueue(); updateSecondScreenIndicator();
 }
 

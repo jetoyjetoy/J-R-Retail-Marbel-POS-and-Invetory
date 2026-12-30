@@ -256,6 +256,27 @@
     font-size: 12px; border: 1px dashed #cbd5e1; border-radius: 10px; white-space: pre-wrap; line-height: 1.45;
   }
 
+  
+  /* Mirror-Safe Mode (hides cost, margin & profit when mirroring tablet to TV) */
+  body.mirror-safe #cartProfitRow,
+  body.mirror-safe #prMarginNote,
+  body.mirror-safe #prItemMeta { display: none !important; }
+  body.mirror-safe .prod-card.bad-margin { border-color: var(--border); background: var(--surface); }
+  body.mirror-safe .prod-card.bad-margin .badge.bad { display: none !important; }
+  body.mirror-safe .cart-row.below-cost { border-color: #93c5fd; background: #eff6ff; }
+  body.mirror-safe .cart-row.below-cost .badge.bad { display: none !important; }
+  body.mirror-safe .price-edit-btn.loss { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .mirror-toggle-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .gas-snippet {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    line-height: 1.45; overflow-x: auto; white-space: pre; margin-top: 8px;
+  }
+
   /* Second Screen Button Indicator */
   .screen-dot { width: 8px; height: 8px; border-radius: 999px; background: #94a3b8; display: inline-block; }
   .screen-dot.live { background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.22); }
@@ -740,16 +761,48 @@
         <button class="btn-ghost btn-sm" style="padding:10px;" onclick="sendCustomerIdle()">↻ Reset to Welcome</button>
       </div>
     </div>
-    <div class="setup-steps mt-2">
-      <strong>Wireless Display Extension Setup (Xiaomi Pad 8 Pro):</strong>
-      <ol>
-        <li>Connect your tablet to the second screen in <strong>Extend</strong> mode (not Mirror).</li>
-        <li>Tap <strong>Open Customer Display Window</strong> above (works offline with zero delay).</li>
-        <li>Drag the new window onto the extended display and tap <strong>⛶ Fullscreen</strong>.</li>
-      </ol>
-      <div style="font-size:11.5px; color:var(--muted); margin-top:6px;">
-        Tip: If your browser blocks pop-ups, allow pop-ups for this site or paste the copied link into a new window on the second screen.
+    <div class="mirror-toggle-box mt-2">
+      <div>
+        <strong style="font-size:13px;">TV Mirror-Safe Mode</strong>
+        <div style="font-size:11.5px; color:var(--muted);">Hides cost, margin &amp; profit when mirroring tablet to TV.</div>
       </div>
+      <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; font-size:12px;">
+        <input type="checkbox" id="mirrorSafeToggle" style="width:18px; height:18px;" onchange="toggleMirrorSafe(this.checked)" />
+        <span id="mirrorSafeLabel">OFF</span>
+      </label>
+    </div>
+
+    <div class="setup-steps">
+      <strong>Option A — Smart TV Browser (Wireless Live Sync):</strong>
+      <ol>
+        <li>Set your <strong>Google Apps Script URL</strong> in <strong>⚙ Sync Settings</strong> (add the snippet below).</li>
+        <li>Tap <strong>Copy Display Link</strong> and open it in your Smart TV browser.</li>
+        <li>Tap <strong>⛶ Fullscreen</strong> on the TV — updates automatically from your tablet!</li>
+      </ol>
+      <div id="cdGasStatus" style="font-size:11.5px; font-weight:700; color:var(--warn); margin-top:6px;">Sync URL not set yet — add it in ⚙ Sync Settings for TV browser sync.</div>
+      <div class="flex mt-1" style="justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; color:var(--muted); font-weight:600;">Add to Apps Script (uses fast free CacheService):</span>
+        <button type="button" class="btn-ghost btn-sm" style="padding:3px 8px; font-size:11px;" onclick="copyGasDisplaySnippet()">Copy Code</button>
+      </div>
+      <div id="gasDisplaySnippet" class="gas-snippet">// Add inside doPost(e):
+if (data.action === 'setCustomerDisplay') {
+  CacheService.getScriptCache().put('cd_state', JSON.stringify(data.payload), 600);
+  return ContentService.createTextOutput('OK');
+}
+// Add inside doGet(e):
+if (e.parameter.action === 'getCustomerDisplay') {
+  var v = CacheService.getScriptCache().get('cd_state') || '{"type":"idle"}';
+  return ContentService.createTextOutput(v).setMimeType(ContentService.MimeType.JSON);
+}</div>
+    </div>
+
+    <div class="setup-steps mt-2">
+      <strong>Option B — Wired USB-C to HDMI (Extended Display):</strong>
+      <ol>
+        <li>Connect via USB-C to HDMI cable in <strong>Extend</strong> mode.</li>
+        <li>Tap <strong>Open Customer Display Window</strong> and drag it to the TV.</li>
+        <li>Tap <strong>⛶ Fullscreen</strong> (works 100% offline, zero delay).</li>
+      </ol>
     </div>
   </div>
 </div>
@@ -1032,7 +1085,8 @@ const defaultState = {
   auditTrail: [],
   syncQueue: [],
   gasUrl: '',
-  denomCounts: {}
+  denomCounts: {},
+  mirrorSafe: false
 };
 
 let state = loadState();
@@ -1105,14 +1159,62 @@ let customerScreenLastSeen = 0;
 let thankYouHoldUntil = 0;
 let cdResetTimer = null;
 
+const CD_GAS_PARAM = new URLSearchParams(window.location.search).get('gas') || '';
+let cdGasPushTimer = null;
+let cdLocalConnected = false;
+
 function getCustomerDisplayUrl() {
   try {
     const url = new URL(window.location.href);
     url.searchParams.set('screen', 'customer');
+    if (state.gasUrl) url.searchParams.set('gas', state.gasUrl);
+    else url.searchParams.delete('gas');
     return url.toString();
   } catch {
-    return window.location.pathname + '?screen=customer';
+    const base = window.location.pathname + '?screen=customer';
+    return state.gasUrl ? `${base}&gas=${encodeURIComponent(state.gasUrl)}` : base;
   }
+}
+
+function pushCustomerDisplayToCloud(payload) {
+  if (IS_CUSTOMER_SCREEN || !state.gasUrl || !navigator.onLine) return;
+  clearTimeout(cdGasPushTimer);
+  cdGasPushTimer = setTimeout(() => {
+    try {
+      fetch(state.gasUrl, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'setCustomerDisplay', payload })
+      }).catch(() => {});
+    } catch (e) {}
+  }, 220);
+}
+
+function applyMirrorSafe() {
+  const on = !!state.mirrorSafe;
+  document.body.classList.toggle('mirror-safe', on);
+  const cb = document.getElementById('mirrorSafeToggle');
+  const lbl = document.getElementById('mirrorSafeLabel');
+  if (cb) cb.checked = on;
+  if (lbl) lbl.textContent = on ? 'ON' : 'OFF';
+  const btn = document.getElementById('secondScreenBtn');
+  if (btn && !IS_CUSTOMER_SCREEN) {
+    btn.title = on ? 'Customer Display / Mirror-Safe Mode ON' : 'Customer Display / Second Screen';
+  }
+}
+
+function toggleMirrorSafe(checked) {
+  state.mirrorSafe = !!checked;
+  saveState();
+  applyMirrorSafe();
+  updateSecondScreenIndicator();
+}
+
+function copyGasDisplaySnippet() {
+  const txt = document.getElementById('gasDisplaySnippet').textContent;
+  navigator.clipboard?.writeText(txt).then(() => {
+    alert('Apps Script snippet copied! Paste it into your existing Web App script and redeploy.');
+  }).catch(() => prompt('Copy this Apps Script snippet:', txt));
 }
 
 function buildCustomerCartPayload() {
@@ -1155,6 +1257,7 @@ function publishDisplayMessage(payload) {
   if (displayChannel) {
     try { displayChannel.postMessage(payload); } catch (e) {}
   }
+  pushCustomerDisplayToCloud(payload);
 }
 
 function broadcastCustomerState(force = false) {
@@ -1192,15 +1295,30 @@ function sendCustomerIdle() {
 
 function updateSecondScreenIndicator() {
   const connected = (Date.now() - customerScreenLastSeen) < 7000;
+  const cloudReady = !!state.gasUrl;
   const dot = document.getElementById('screenDot');
   const st = document.getElementById('screenModalStatus');
   const badge = document.getElementById('screenModalBadge');
-  if (dot) dot.className = 'screen-dot' + (connected ? ' live' : '');
-  if (st) st.textContent = connected ? 'Customer display is active' : 'Not connected yet';
+  const gasEl = document.getElementById('cdGasStatus');
+  if (dot) dot.className = 'screen-dot' + ((connected || state.mirrorSafe) ? ' live' : '');
+  if (st) st.textContent = connected
+    ? 'Local customer display is live'
+    : state.mirrorSafe
+      ? 'Mirror-Safe Mode ON (cost/profit hidden)'
+      : cloudReady
+        ? 'Cloud live sync ready for TV browser'
+        : 'Not connected yet';
   if (badge) {
-    badge.className = 'pill ' + (connected ? 'ok' : 'warn');
-    badge.textContent = connected ? 'Live' : 'Offline';
+    badge.className = 'pill ' + ((connected || state.mirrorSafe || cloudReady) ? 'ok' : 'warn');
+    badge.textContent = connected ? 'Live' : state.mirrorSafe ? 'Mirror Safe' : cloudReady ? 'Cloud Ready' : 'Offline';
   }
+  if (gasEl) {
+    gasEl.textContent = cloudReady
+      ? '✓ Sync URL configured — ready to copy link for your Smart TV browser.'
+      : 'Sync URL not set yet — add it in ⚙ Sync Settings for TV browser sync.';
+    gasEl.style.color = cloudReady ? 'var(--primary)' : 'var(--warn)';
+  }
+  applyMirrorSafe();
 }
 
 function openSecondScreenModal() {
@@ -1414,6 +1532,7 @@ function initCustomerDisplayMode() {
     displayChannel.addEventListener('message', e => {
       const msg = e.data || {};
       if (msg.type === 'idle' || msg.type === 'cart' || msg.type === 'thanks') {
+        cdLocalConnected = true;
         setCustomerConnStatus(true);
         renderCustomerScreen(msg);
       }
@@ -1443,6 +1562,30 @@ function initCustomerDisplayMode() {
     const btn = document.getElementById('cdFullscreenBtn');
     if (btn) btn.textContent = document.fullscreenElement ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
   });
+
+  // Cloud Live Sync polling for Smart TV / separate device browsers
+  const cloudUrl = CD_GAS_PARAM || state.gasUrl || '';
+  if (cloudUrl) {
+    let lastCloudTs = 0;
+    const pollCloud = async () => {
+      if (cdLocalConnected || !navigator.onLine) return;
+      try {
+        const sep = cloudUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${cloudUrl}${sep}action=getCustomerDisplay&_=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const msg = await res.json();
+        if (msg && (msg.type === 'idle' || msg.type === 'cart' || msg.type === 'thanks')) {
+          setCustomerConnStatus(true);
+          if ((msg.ts || 0) !== lastCloudTs) {
+            lastCloudTs = msg.ts || Date.now();
+            renderCustomerScreen(msg);
+          }
+        }
+      } catch (e) {}
+    };
+    pollCloud();
+    setInterval(pollCloud, 1500);
+  }
 }
 
 /* NAVIGATION */
@@ -2210,7 +2353,7 @@ function exportBackupJSON() {
 }
 function saveSettings() {
   state.gasUrl = document.getElementById('gasUrl').value.trim();
-  saveState(); closeModal('settingsModal'); flushSyncQueue();
+  saveState(); closeModal('settingsModal'); flushSyncQueue(); updateSecondScreenIndicator();
 }
 
 /* BLUETOOTH BARCODE SCANNER (HID MODE) */
@@ -2509,6 +2652,7 @@ if (IS_CUSTOMER_SCREEN) {
   initCustomerDisplayMode();
 } else {
   bindInstantTapButtons();
+  applyMirrorSafe();
   initPosDisplayBridge();
   document.getElementById('gasUrl').value = state.gasUrl || '';
   renderAll();

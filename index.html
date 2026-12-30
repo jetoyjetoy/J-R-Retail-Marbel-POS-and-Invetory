@@ -1062,7 +1062,7 @@ if (e.parameter.action === 'getCustomerDisplay') {
 const STORAGE_KEY = 'jr_marbel_pos_v3';
 const DISPLAY_STORAGE_KEY = 'jr_marbel_pos_customer_state_v1';
 const DISPLAY_CHANNEL_NAME = 'jr_marbel_pos_customer_v1';
-const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbytASgQ2js5WDGGepODRK4hnw0WG23QfNnVHiyVgc8OWPcmaiJYdWLeznoOX5r_Pl8Ayg/exec';
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxfLu8KkSEMd95LuU8oM9FdGCm54Myz6Tzzb6Lx-hm2mz60tlc_CieU4AuJf3E-XwFi/exec';
 const DENOMS = [1000, 500, 200, 100, 50, 20, 10, 5, 1];
 const IS_CUSTOMER_SCREEN = new URLSearchParams(window.location.search).get('screen') === 'customer';
 
@@ -1102,7 +1102,7 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('jr_marbel_pos_v2');
     if (!raw) return structuredClone(defaultState);
     const parsed = { ...structuredClone(defaultState), ...JSON.parse(raw) };
-    if (!parsed.gasUrl) parsed.gasUrl = DEFAULT_GAS_URL;
+    if (!parsed.gasUrl || parsed.gasUrl === 'https://script.google.com/macros/s/AKfycbytASgQ2js5WDGGepODRK4hnw0WG23QfNnVHiyVgc8OWPcmaiJYdWLeznoOX5r_Pl8Ayg/exec') parsed.gasUrl = DEFAULT_GAS_URL;
     return parsed;
   } catch { return structuredClone(defaultState); }
 }
